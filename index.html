@@ -79,6 +79,12 @@ a:hover { color: var(--accent-hover); }
 .topbar .btn-ghost { color: var(--k0); border-color: rgba(255, 255, 255, .35); }
 .topbar .btn-ghost:hover { background: rgba(255, 255, 255, .1); color: var(--k0); }
 .checks-link { background: var(--b100); color: var(--b900); border: 0; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bl-status { background: rgba(255, 255, 255, .1); color: var(--k0); border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; padding: 3px 10px 3px 8px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.bl-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--g300); }
+.bl-status.warn { background: var(--b100); color: var(--b900); border-color: var(--b100); }
+.bl-status.warn::before { content: '!'; width: 14px; height: 14px; display: grid; place-items: center; background: var(--k900); color: var(--k0); font-size: 10px; font-weight: 700; }
+.bl-status:hover { background: rgba(255, 255, 255, .18); }
+.bl-status.warn:hover { background: var(--k0); }
 
 /* ------------------------------ Layout ------------------------------- */
 main { max-width: 1240px; margin: 0 auto; padding: 20px 20px 60px; transition: opacity .15s; }
@@ -336,6 +342,45 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 .field-error .linkish { margin-left: 6px; }
 .drawer-actions { display: flex; gap: 10px; margin-top: 22px; }
 .drawer-note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+.bl-notice { background: var(--b100); border-radius: 8px; padding: 8px 12px; font-size: 13.5px; margin: 12px 0 0; }
+.bl-panel { background: var(--k100); border-radius: 10px; padding: 12px 14px 4px; }
+.bl-panel p { margin: 6px 0; font-size: 13.5px; }
+.bl-panel .drawer-note { margin-top: 8px; }
+.bl-accts { color: var(--ink2); }
+.bl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.bl-stat-value { font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--g800); font-variant-numeric: tabular-nums; }
+.bl-flags { margin: 8px 0; padding-left: 18px; font-size: 13px; }
+.bl-flags li { margin: 3px 0; }
+.bl-gifts { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; background: var(--surface); border-radius: 6px; }
+.bl-gifts th, .bl-gifts td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); }
+.bl-gifts .n { text-align: right; font-variant-numeric: tabular-nums; }
+.bl-sugs { list-style: none; margin: 6px 0; padding: 0; }
+.bl-sugs li { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: var(--surface); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 13.5px; }
+.field .tag.bl { color: var(--b800); border-color: var(--b300); }
+.chip.bl { background: var(--b100); color: var(--b900); }
+.muted.small, .small.muted { font-size: 12px; }
+.bl-status-body ul { padding-left: 18px; }
+.nowrap { white-space: nowrap; }
+.docs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.docs-panel .drawer-note { margin-top: 8px; }
+.draft-form .fields { margin-top: 4px; }
+.field-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.field-note.wide { grid-column: 1 / -1; }
+.payments { margin-top: 18px; }
+.payments h3 { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--g700); margin: 0 0 8px; }
+.payments h3 .muted { text-transform: none; letter-spacing: 0; font-family: var(--font); font-size: 13px; }
+.pay-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.pay-table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 4px 6px; }
+.pay-table td { padding: 4px 6px; border-top: 1px solid var(--grid); vertical-align: middle; white-space: nowrap; }
+.pay-table input[type=text], .pay-table input[type=number], .pay-table input[type=date] { font: inherit; font-size: 13.5px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; width: 100%; min-width: 0; }
+.pay-table input[type=number] { width: 78px; }
+.pay-table input[type=text] { width: 100px; }
+.pay-table td.paid { display: flex; gap: 6px; align-items: center; }
+.pay-table td.paid input[type=date] { width: 140px; }
+.pay-total { margin: 10px 0 0; }
+.payments .field input + input { margin-top: 6px; }
+.draft-done .btn { display: inline-block; text-decoration: none; }
+@media (max-width: 560px) { .bl-stats { grid-template-columns: 1fr 1fr; } }
 
 .modal { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; padding: 20px; pointer-events: none; }
 .modal-box { pointer-events: auto; background: var(--surface); border-radius: 12px; width: min(760px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; box-shadow: 0 14px 50px rgba(0, 0, 0, .3); }
@@ -426,6 +471,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         <a href="#/reports" data-view="reports">Reports</a>
       </nav>
       <button id="checks-link" class="checks-link" type="button" hidden></button>
+      <button id="bl-status" class="bl-status" type="button" hidden></button>
       <span class="spacer"></span>
       <span id="who" class="who"></span>
       <button id="refresh-btn" class="btn btn-ghost btn-small" type="button">Refresh</button>
@@ -502,7 +548,10 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   function fiscalStart(app) {
     var m = String((app && app.fiscalYearStart) || '').match(/^(\d{4})-(\d{2})/);
-    return m ? { year: Number(m[1]), month: Number(m[2]) } : { year: new Date().getFullYear(), month: 7 };
+    var fy = m ? { year: Number(m[1]), month: Number(m[2]) } : { year: new Date().getFullYear(), month: 7 };
+    fy.iso = fy.year + '-' + pad2(fy.month) + '-01';
+    fy.endIso = isoOf(new Date(fy.year + 1, fy.month - 1, 0));
+    return fy;
   }
 
   /** Position of a month inside the fiscal year: 0 = first month. */
@@ -551,9 +600,18 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return 'none';
   }
 
-  /** Turn the server's rows into rows with parsed numbers, stage and month. */
+  function blOf(data) {
+    var b = data && data.bloomerang;
+    return b && b.connected && b.rows ? b : null;
+  }
+  function isPfFund(fund) { return /persistence/i.test(text(fund)); }
+
+  /** Turn the server's rows into rows with parsed numbers, stage and month.
+      Rows linked to Bloomerang use Bloomerang's finalized gifts and pledges when it has
+      any this fiscal year; the sheet is never changed, and differences become data checks. */
   function prepare(data) {
     var fy = fiscalStart(data.app);
+    var BL = blOf(data);
     return (data.rows || []).map(function (r) {
       var c = r.cells || {};
       var m = {}, bad = [];
@@ -588,11 +646,66 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         amount: amount, isCommitted: isCommitted, isReceived: isReceived,
         committedDate: cd.iso, givenDate: gd.iso,
         owed: isCommitted && !isReceived ? amount : 0,
-        hasPf: m.pfAsk > 0 || m.pfCommitted > 0 || text(c.pfStatus) !== ''
+        receipts: isReceived && gd.iso ? [{ date: gd.iso, amount: amount }] : [],
+        source: { af: 'sheet', pf: 'sheet' },
+        bl: null, blSuggestions: null
       };
+      if (BL) overlay(rec, BL, fy);
+      rec.hasPf = rec.m.pfAsk > 0 || rec.m.pfCommitted > 0 || text(c.pfStatus) !== '';
       rec.stage = stageOf(rec);
       return rec;
     });
+  }
+
+  /** Swap in Bloomerang's numbers for a linked row and note where the sheet differs. */
+  function overlay(rec, BL, fy) {
+    var b = BL.rows[rec.row];
+    rec.blSuggestions = (BL.suggestions || {})[rec.row] || null;
+    (((BL.notFound || {})[rec.row]) || []).forEach(function (id) {
+      rec.flags.push({ kind: 'blNotFound', field: 'Bloomerang ID', value: id });
+    });
+    (((BL.duplicates || {})[rec.row]) || []).forEach(function (d) {
+      rec.flags.push({ kind: 'blDup', field: 'Bloomerang ID', value: '#' + (d.acct || d.id) + ' is also on row ' + d.row + ' (counted there)' });
+    });
+    if (!b) {
+      if (text(rec.cells.bloomerangId) === '' && rec.isCommitted) rec.flags.push({ kind: 'blUnlinked', field: 'Bloomerang ID', value: 'blank' });
+      return;
+    }
+    rec.bl = b;
+    var af = b.af || {}, pf = b.pf || {};
+    var sheet = { committed: rec.m.afCommitted, received: rec.m.afGiven, paid: rec.isReceived, isCommitted: rec.isCommitted };
+    if (af.committed > 0 || af.received > 0) {
+      rec.source.af = 'bloomerang';
+      rec.amount = af.committed;
+      rec.m.afCommitted = af.committed;
+      rec.m.afGiven = af.received;
+      rec.owed = af.owed;
+      rec.isCommitted = af.committed > 0;
+      rec.isReceived = af.received > 0 && !(af.owed > 0);
+      rec.committedDate = af.committedDate || null;
+      rec.givenDate = af.lastGiven || null;
+      rec.receipts = (b.gifts || []).filter(function (g) {
+        return (g.kind === 'donation' || g.kind === 'payment') && !isPfFund(g.fund) && g.date >= fy.iso && g.date <= fy.endIso;
+      }).map(function (g) { return { date: g.date, amount: g.amount }; });
+      // Remove sheet-only warnings that no longer drive the numbers.
+      rec.flags = rec.flags.filter(function (f) { return f.kind !== 'noamount' && f.kind !== 'outside'; });
+      var diffs = [];
+      if (sheet.isCommitted && Math.abs(sheet.committed - af.committed) > 0.5) diffs.push('committed ' + money(sheet.committed) + ' on the sheet, ' + money(af.committed) + ' in Bloomerang');
+      if (!sheet.isCommitted) diffs.push('not marked committed on the sheet; ' + money(af.committed) + ' in Bloomerang');
+      if (sheet.paid && af.owed > 0) diffs.push('paid in full on the sheet; ' + money(af.owed) + ' still owed in Bloomerang');
+      if (!sheet.paid && rec.isReceived) diffs.push('paid in full in Bloomerang; AF Given is blank on the sheet');
+      if (diffs.length) rec.flags.push({ kind: 'blDiff', field: 'Annual Fund', value: diffs.join('; ') });
+    } else if (sheet.isCommitted) {
+      rec.flags.push({ kind: 'blMissing', field: 'Annual Fund', value: (sheet.paid ? 'received ' : 'committed ') + money(sheet.committed) + ' on the sheet; no gift or installment this fiscal year in Bloomerang' });
+    }
+    if (pf.committed > 0) {
+      rec.source.pf = 'bloomerang';
+      if (Math.abs(rec.m.pfCommitted - pf.committed) > 0.5) rec.flags.push({ kind: 'blDiff', field: 'PF Committed', value: money(rec.m.pfCommitted) + ' on the sheet, ' + money(pf.committed) + ' in Bloomerang' });
+      rec.m.pfCommitted = pf.committed;
+      rec.bad = rec.bad.filter(function (k) { return k !== 'pfCommitted'; });
+    } else if (rec.m.pfCommitted > 0) {
+      rec.flags.push({ kind: 'blMissing', field: 'PF Committed', value: money(rec.m.pfCommitted) + ' on the sheet; no Persistence Fund pledge in Bloomerang' });
+    }
   }
 
   /* ------------------------------ Summaries ---------------------------- */
@@ -704,25 +817,27 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     if (cur < 0 || cur > 11) return null;
     var q = Math.floor(cur / 3), first = q * 3, last = first + 2;
     var inQ = function (fi) { return fi >= first && fi <= last; };
-    var received = rows.filter(function (r) {
-      if (!r.isReceived || !r.givenDate) return false;
-      var gd = parseDate(r.givenDate);
-      return gd.iso && fiscalYearOf(gd.month, gd.year, fy) === fy.year && inQ(fiscalIndex(gd.month, fy));
-    });
+    var inQuarter = function (iso) {
+      var d = parseDate(iso);
+      return d.iso && fiscalYearOf(d.month, d.year, fy) === fy.year && inQ(fiscalIndex(d.month, fy));
+    };
+    var receivedIn = function (r) { return sum(r.receipts || [], function (x) { return inQuarter(x.date) ? x.amount : 0; }); };
+    var received = rows.filter(function (r) { return receivedIn(r) > 0; });
     var open = rows.filter(function (r) {
       return (r.stage === 'prospect' || r.stage === 'asked' || r.stage === 'committed') && r.month.month && r.inFy && inQ(r.fiscalIdx);
     });
-    var parts = { received: { rows: received, amount: sum(received, function (r) { return r.m.afGiven; }), count: received.length } };
+    var parts = { received: { rows: received, amount: sum(received, receivedIn), count: received.length, amountOf: receivedIn } };
     ['committed', 'asked', 'prospect'].forEach(function (k) {
       var pr = open.filter(function (r) { return r.stage === k; });
-      parts[k] = { rows: pr, amount: sum(pr, openAmount), count: pr.length };
+      parts[k] = { rows: pr, amount: sum(pr, openAmount), count: pr.length, amountOf: openAmount };
     });
     var name = function (idx) { return MONTHS[(fy.month - 1 + idx) % 12].slice(0, 3); };
     var expected = parts.committed.amount + parts.asked.amount + parts.prospect.amount;
     return {
       q: q + 1, label: 'Q' + (q + 1), range: name(first) + '\u2013' + name(last),
       received: parts.received.amount, expected: expected, total: parts.received.amount + expected,
-      parts: parts, rows: received.concat(open)
+      parts: parts, rows: received.concat(open.filter(function (r) { return received.indexOf(r) === -1; })),
+      amountOf: function (r) { return receivedIn(r) + (open.indexOf(r) !== -1 ? openAmount(r) : 0); }
     };
   }
 
@@ -771,10 +886,14 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     }
   }
 
-  /** Gifts with an AF Given date inside [from, to] (ISO dates, inclusive), newest first. */
+  /** Each gift that came in between from and to (ISO dates, inclusive), newest first:
+      { r: row, date, amount }. Linked rows list every Bloomerang gift and payment. */
   function receivedBetween(rows, from, to) {
-    return rows.filter(function (r) { return r.isReceived && r.givenDate && r.givenDate >= from && r.givenDate <= to; })
-      .sort(function (a, b) { return b.givenDate.localeCompare(a.givenDate) || byLastName(a, b); });
+    var out = [];
+    rows.forEach(function (r) {
+      (r.receipts || []).forEach(function (x) { if (x.date >= from && x.date <= to) out.push({ r: r, date: x.date, amount: x.amount }); });
+    });
+    return out.sort(function (a, b) { return b.date.localeCompare(a.date) || byLastName(a.r, b.r); });
   }
 
   /** Each lead's donors split by stage, with totals. */
@@ -919,9 +1038,151 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var months = rows.filter(function (r) { return !r.month.ok; });
     if (months.length) issues.push({ kind: 'month', message: months.length + ' “Month Expected” value' + (months.length === 1 ? '' : 's') + ' couldn’t be read as a month.', items: months.map(function (r) { return { row: r, field: 'Month Expected', value: r.cells.month }; }) });
     (data.missing || []).forEach(function (h) { issues.push({ kind: 'column', message: 'Column “' + h + '” wasn’t found in the sheet.' }); });
+    var BL = data.bloomerang;
+    if (BL && BL.connected) {
+      if (BL.status && !BL.status.ok) issues.push({ kind: 'blSync', message: 'The last Bloomerang sync didn’t finish: ' + (BL.status.message || 'no reason given') + (BL.status.lastGoodAt ? ' The page is using the copy from ' + stamp(BL.status.lastGoodAt) + '.' : '') });
+      var c = function (kind, one, many, tail) {
+        var items = flagged(kind);
+        if (items.length) issues.push({ kind: kind, message: items.length + ' ' + (items.length === 1 ? one : many) + tail, items: items });
+      };
+      c('blDiff', 'row where', 'rows where', ' the sheet and Bloomerang disagree. The page shows Bloomerang’s numbers; the sheet isn’t changed.');
+      c('blMissing', 'row shows', 'rows show', ' a gift or pledge on the sheet that isn’t in Bloomerang for that donor. The page uses the sheet until Bloomerang has it.');
+      c('blUnlinked', 'committed or received row has', 'committed or received rows have', ' no Bloomerang ID, so ' + 'Bloomerang can’t confirm ' + (flagged('blUnlinked').length === 1 ? 'it' : 'them') + '.');
+      c('blNotFound', 'Bloomerang ID wasn’t', 'Bloomerang IDs weren’t', ' found in Bloomerang. Check the number in the donor’s Bloomerang header.');
+      c('blDup', 'Bloomerang ID is', 'Bloomerang IDs are', ' on more than one row. Gifts count on the first row only.');
+      var sug = rows.filter(function (r) { return r.blSuggestions && r.blSuggestions.length; });
+      if (sug.length) issues.push({ kind: 'blSuggest', message: sug.length + ' row' + (sug.length === 1 ? '' : 's') + ' without a Bloomerang ID look' + (sug.length === 1 ? 's' : '') + ' like ' + (sug.length === 1 ? 'a donor' : 'donors') + ' in Bloomerang. Open a row to link it.', items: sug.map(function (r) { return { row: r, field: 'Possible match', value: r.blSuggestions[0].name + ' (#' + (r.blSuggestions[0].acct || r.blSuggestions[0].id) + ')' }; }) });
+      if (BL.unmatchedCount) issues.push({ kind: 'blUnmatched', message: BL.unmatchedCount + ' donor' + (BL.unmatchedCount === 1 ? '' : 's') + ' gave to the Annual Fund in Bloomerang this fiscal year but ' + (BL.unmatchedCount === 1 ? 'isn’t' : 'aren’t') + ' linked to a row, so ' + (BL.unmatchedCount === 1 ? 'that gift isn’t' : 'those gifts aren’t') + ' counted.' });
+    }
     if (!goals.afFixed) issues.push({ kind: 'goal', message: 'The fixed Annual Fund goal isn’t set yet. Add ANNUAL_FUND_GOAL in Settings.gs.' });
     if (!goals.pfFixed) issues.push({ kind: 'goal', message: 'The fixed Persistence Fund goal isn’t set yet. Add PERSISTENCE_FUND_GOAL in Settings.gs.' });
     return issues;
+  }
+
+  /** "Dec 6, 2:05 PM" for a sync time. */
+  function stamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var h = d.getHours(), ap = h < 12 ? 'AM' : 'PM';
+    return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + ((h % 12) || 12) + ':' + pad2(d.getMinutes()) + ' ' + ap;
+  }
+
+  /** Bloomerang donors not on the sheet, with totals. */
+  function unmatched(data) {
+    var BL = data && data.bloomerang;
+    var list = (BL && BL.connected && BL.unmatched) || [];
+    return { list: list, count: (BL && BL.unmatchedCount) || 0, received: sum(list, function (u) { return u.received; }), committed: sum(list, function (u) { return u.committed; }) };
+  }
+
+  /* ------------------------------ Drafts (Phase 3) -------------------- */
+
+  /** The fiscal year as its ending calendar year: FY27 (Jul 2026 to Jun 2027) = 2027. */
+  function fyEndYear(app) { var fy = fiscalStart(app); return fy.month > 1 ? fy.year + 1 : fy.year; }
+
+  /** Years of a gift: Multi-Yr Dates ("FY26–FY28"), else Multi-Yr Status ("Year 2 of 3"), else this year. */
+  function draftYears(rec, app) {
+    var cur = fyEndYear(app), m;
+    var d = text(rec.cells.multiDates), st = text(rec.cells.multiStatus);
+    var full = function (x) { x = Number(x); return x < 100 ? 2000 + x : x; };
+    var range = function (a, b) { var out = []; for (var y = a; y <= b; y++) out.push(y); return out; };
+    if ((m = d.match(/(?:FY\s*)?(\d{2,4})\s*(?:[\u2013\u2014-]|to|through)\s*(?:FY\s*)?(\d{2,4})/i))) {
+      var a = full(m[1]), b = full(m[2]);
+      if (b >= a && b - a < 10) return range(a, b);
+    }
+    if ((m = st.match(/year\s*(\d+)\s*of\s*(\d+)/i))) {
+      var y = Number(m[1]), n = Number(m[2]);
+      if (n >= 1 && n <= 10 && y >= 1 && y <= n) return range(cur - (y - 1), cur - (y - 1) + n - 1);
+    }
+    if ((m = d.match(/FY\s*(\d{2,4})/i))) return [full(m[1])];
+    return [cur];
+  }
+
+  /** Due date in a fiscal year: the last day of Month Expected (December if it's blank). */
+  function draftDue(fy, rec, app) {
+    var start = fiscalStart(app).month;
+    var month = rec.month && rec.month.month ? rec.month.month : 12;
+    var y = start > 1 && month >= start ? fy - 1 : fy;
+    return y + '-' + pad2(month) + '-' + pad2(new Date(y, month, 0).getDate());
+  }
+
+  /** $10,000 for whole dollars, $763.64 otherwise (same as the engine). */
+  function draftMoney(n) {
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    var whole = Math.floor(v), cents = Math.round((v - whole) * 100);
+    return '$' + String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (cents ? '.' + pad2(cents) : '');
+  }
+
+  /** "Annual Fund: $10,000 x 3 years = $30,000" / "Persistence Fund: $25,000 payable through Fiscal Year 2028". */
+  function draftPledgeLines(gifts) {
+    var af = gifts.filter(function (g) { return g.af > 0; });
+    var pf = gifts.filter(function (g) { return g.pf > 0; });
+    var tot = function (list, k) { return list.reduce(function (t, g) { return t + g[k]; }, 0); };
+    var afLine = '';
+    if (af.length) {
+      var same = af.every(function (g) { return Math.abs(g.af - af[0].af) < 0.005; });
+      afLine = same ? draftMoney(af[0].af) + ' x ' + af.length + ' year' + (af.length === 1 ? '' : 's') + (pf.length ? ' = ' + draftMoney(tot(af, 'af')) : '')
+        : draftMoney(tot(af, 'af')) + ' over ' + af.length + ' years';
+    }
+    var pfLine = pf.length ? draftMoney(tot(pf, 'pf')) + ' payable through Fiscal Year ' + pf[pf.length - 1].fy : '';
+    if (af.length && pf.length) return ['Annual Fund: ' + afLine, 'Persistence Fund: ' + pfLine];
+    return [afLine || pfLine, ''];
+  }
+
+  function draftPurpose(gifts, rec, cfg) {
+    var p = (cfg && cfg.purpose) || {};
+    var hasAf = gifts.some(function (g) { return g.af > 0; }), hasPf = gifts.some(function (g) { return g.pf > 0; });
+    if (hasAf && hasPf) return p.both || '';
+    if (hasPf) return p.pf || '';
+    var own = text(rec.cells.afPurpose);
+    return own && !/^annual fund$/i.test(own) ? own : (p.af || 'BRYC\u2019s Annual Fund');
+  }
+
+  /**
+   * What the review form starts with, from the row (sheet and Bloomerang) and the
+   * on-demand lookup (email, address, past payments). Everything can be edited.
+   */
+  function draftSuggest(rec, data, lookup, kind, today, userEmail) {
+    var app = data.app || {}, cfg = data.drafts || {};
+    var cur = fyEndYear(app);
+    lookup = lookup || {};
+    var hist = lookup.history || {};
+    var contacts = cfg.contacts || [];
+    var lead = text(rec.cells.lead).toLowerCase();
+    var me = String(userEmail || '').toLowerCase();
+    var contact = contacts.filter(function (c) { return lead && String(c.lead).toLowerCase() === lead; })[0] ||
+      contacts.filter(function (c) { return me && String(c.email).toLowerCase() === me; })[0] || contacts[0] || null;
+    var years = draftYears(rec, app).slice(0, cfg.maxGifts || 5);
+    var afYear = rec.amount || 0;
+    var pfTotal = rec.m.pfCommitted || rec.m.pfAsk || 0;
+    var pfYears = years.filter(function (y) { return y >= cur; });
+    if (!pfYears.length) pfYears = [years[years.length - 1]];
+    var pfEach = {}, base = Math.floor(pfTotal / pfYears.length);
+    pfYears.forEach(function (y, i) { pfEach[y] = i === 0 ? pfTotal - base * (pfYears.length - 1) : base; });
+    var gifts = years.map(function (fy) {
+      var g = { fy: fy, af: afYear, pf: pfEach[fy] || 0, due: draftDue(fy, rec, app), paid: false, paidDate: '' };
+      var h = hist[fy];
+      if (h && g.af + g.pf > 0 && (Number(h.af) || 0) + (Number(h.pf) || 0) >= g.af + g.pf - 0.5) { g.paid = true; g.paidDate = h.last || ''; }
+      else if (fy === cur && rec.isReceived) { g.paid = true; g.paidDate = rec.givenDate || ''; }
+      return g;
+    });
+    var name = text(rec.cells.ackFormal) || rec.name;
+    var base0 = { date: isoOf(today), contact: contact ? contact.name : '' };
+    if (kind === 'invoice') {
+      var now = gifts.filter(function (g) { return g.fy === cur; })[0];
+      var amount = now ? now.af + now.pf : afYear;
+      var received = rec.source && rec.source.af === 'bloomerang' ? rec.m.afGiven : (rec.isReceived ? amount : 0);
+      var own = text(rec.cells.afPurpose);
+      return Object.assign(base0, {
+        billTo: name, address: lookup.address || '', due: now ? now.due : draftDue(cur, rec, app),
+        qty: '1', item: 'Contribution', purpose: own || (cfg.purpose && cfg.purpose.af) || '',
+        amount: amount, balance: Math.max(amount - (received || 0), 0)
+      });
+    }
+    var lines = draftPledgeLines(gifts);
+    return Object.assign(base0, {
+      donor: name, email: lookup.email || '', purpose: draftPurpose(gifts, rec, cfg),
+      gifts: gifts, pledge1: lines[0], pledge2: lines[1]
+    });
   }
 
   /* ------------------------------ Formatting --------------------------- */
@@ -954,7 +1215,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     openAmount: openAmount, afSummary: afSummary, pipeline: pipeline, pledges: pledges, upcoming: upcoming, quarter: quarter,
     groupBy: groupBy, persistence: persistence, isOrg: isOrg, sortName: sortName, listName: listName, letterOf: letterOf,
     byLastName: byLastName, dateRange: dateRange, receivedBetween: receivedBetween, portfolio: portfolio, applyFilters: applyFilters, distinct: distinct, search: search,
-    checks: checks, money: money, moneyShort: moneyShort, pct: pct, text: text
+    checks: checks, money: money, moneyShort: moneyShort, pct: pct, text: text, stamp: stamp, unmatched: unmatched, isPfFund: isPfFund,
+    fyEndYear: fyEndYear, draftYears: draftYears, draftDue: draftDue, draftMoney: draftMoney, draftPledgeLines: draftPledgeLines,
+    draftPurpose: draftPurpose, draftSuggest: draftSuggest, isoOf: isoOf
   };
   root.Calc = Calc;
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;
@@ -975,6 +1238,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     log: [], logShown: 15, logWho: 'all',
     drawerRow: null, drawerMode: null, lastFocus: null, loadedAt: 0,
     view: 'dashboard', listLead: 'all', listType: 'all', listGroup: 'letter', openChecks: false,
+    newPrefill: null, syncing: false,
     report: 'summary', repLead: 'all', repType: 'all', repRange: 'thisQuarter', repFrom: '', repTo: '', repNotes: false, repSort: 'month'
   };
 
@@ -1218,7 +1482,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var d = state.data;
     $('#topbar-title').textContent = '';
     add($('#topbar-title'), [d.app.fiscalYearLabel + ' Fundraising ', h('span', null, 'Tracker')]);
-    $('#who').textContent = state.user ? state.user.email + (state.user.canEdit ? '' : ' (view only)') : '';
+    $('#who').textContent = state.user ? firstName(state.user.email) + (state.user.canEdit ? '' : ' (view only)') : '';
+    $('#who').title = state.user ? 'Signed in as ' + state.user.email : '';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
       if (a.getAttribute('data-view') === state.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -1226,6 +1491,24 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var link = $('#checks-link');
     link.hidden = issues.length === 0;
     link.textContent = plural(issues.length, 'data check');
+    var bl = $('#bl-status'), B = d.bloomerang;
+    bl.hidden = !(B && B.connected);
+    if (B && B.connected) {
+      var st = B.status || {};
+      var good = st.ok && B.rows;
+      bl.className = 'bl-status ' + (good ? 'ok' : 'warn');
+      bl.textContent = 'Bloomerang · ' + (good ? whenShort(st.lastGoodAt) : (st.lastGoodAt ? 'sync problem' : 'not synced'));
+      bl.title = good ? 'Last synced ' + C.stamp(st.lastGoodAt) : (st.message || '');
+    }
+  }
+
+  /** "2:05 PM" today, "Dec 5" otherwise. */
+  function whenShort(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var now = new Date();
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
   /* ------------------------------ Hero ----------------------------------- */
@@ -1278,7 +1561,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
           h('div', { class: 'hero-label' }, 'Received so far'),
           h('div', { class: 'hero-value' }, numBtn(money(s.received), 'Annual Fund received', s.receivedRows, { amount: function (r) { return r.m.afGiven; }, amountLabel: 'Received' })),
           of, meter, legend,
-          h('p', { class: 'footnote' }, 'Counts every row on ' + state.data.app.tab + ', including grants (Corporate and Foundation rows).')),
+          unmatchedNotice(),
+          h('p', { class: 'footnote' }, 'Counts every row on ' + state.data.app.tab + ', including grants (Corporate and Foundation rows).' + (blConnected() ? ' Rows linked to Bloomerang use its gifts and pledges; the rest use the sheet.' : ''))),
         h('div', { class: 'hero-stats' },
           stat('Committed', money(s.committed), 'Annual Fund commitments', s.committedRows, function (r) { return r.m.afCommitted; }, 'Committed', plural(s.committedRows.length, 'donor') + ', includes received'),
           stat('Still owed on pledges', money(s.owed), 'Committed, not yet received', s.owedRows, function (r) { return r.owed; }, 'Still owed', plural(s.owedRows.length, 'pledge')),
@@ -1307,7 +1591,18 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         stat('Committed', money(pf.committed), 'Persistence Fund commitments', pf.committedRows, function (r) { return r.m.pfCommitted; }, 'PF committed', goal ? 'of ' + money(goal) + ' pledge goal (' + C.pct(pf.committed, goal) + ')' : 'Pledge goal not set yet'),
         stat('Asked', money(pf.ask), 'Persistence Fund asks', pf.askRows, function (r) { return r.m.pfAsk; }, 'PF ask', plural(pf.askRows.length, 'ask'))),
       meter,
-      h('p', { class: 'footnote' }, 'Kept separate from the Annual Fund. Received amounts will come from Bloomerang in Phase 2.'));
+      h('p', { class: 'footnote' }, 'Kept separate from the Annual Fund.' + (blConnected() ? ' Rows linked to Bloomerang use the full Persistence Fund pledge there.' : '')));
+  }
+
+  function blConnected() { var B = state.data && state.data.bloomerang; return !!(B && B.connected && B.rows); }
+
+  function unmatchedNotice() {
+    if (!blConnected()) return null;
+    var u = C.unmatched(state.data);
+    if (!u.count) return null;
+    return h('p', { class: 'bl-notice' }, h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '!'),
+      plural(u.count, 'donor') + ' in Bloomerang gave ' + money(u.received) + ' to the Annual Fund this fiscal year but ' + (u.count === 1 ? 'isn’t' : 'aren’t') + ' on the sheet, so ' + (u.count === 1 ? 'it isn’t' : 'they aren’t') + ' counted. ',
+      h('button', { class: 'linkish', type: 'button', onclick: openUnmatched }, 'Review'));
   }
 
   /* ------------------------------ Filters --------------------------------- */
@@ -1436,7 +1731,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         h('div', { class: 'fold-body' }, itemList(g.rows))) : h('p', { class: 'empty' }, 'Nothing expected.'));
   }
 
-  var QPARTS = [{ key: 'received', label: 'In so far (AF Given date)' }].concat(PARTS);
+  var QPARTS = [{ key: 'received', label: 'In so far' }].concat(PARTS);
 
   function quarterTile(q) {
     var title = state.data.app.fiscalYearLabel + ' ' + q.label + ' \u00b7 ' + q.range;
@@ -1449,18 +1744,18 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         class: 'stack-seg ' + p.key, type: 'button', style: { 'flex-grow': String(part.amount) },
         'data-tip': money(part.amount) + '|' + q.label + ': ' + p.label + ' (' + plural(part.count, 'donor') + ', ' + C.pct(part.amount, q.total) + ')',
         'aria-label': q.label + ': ' + p.label + ' ' + money(part.amount) + '. Show the list.',
-        onclick: function () { openList(q.label + ': ' + p.label, part.rows, { amount: p.key === 'received' ? function (r) { return r.m.afGiven; } : C.openAmount, amountLabel: p.key === 'received' ? 'Received' : 'Still to come' }); }
+        onclick: function () { openList(q.label + ': ' + p.label, part.rows, { amount: part.amountOf, amountLabel: p.key === 'received' ? 'Received this quarter' : 'Still to come' }); }
       }, h('span', { class: 'stack-label' }, C.moneyShort(part.amount))));
     });
     return h('div', { class: 'mtile quarter' },
       h('div', { class: 'mtile-head' }, h('h3', null, 'This quarter: ' + q.label + ' (' + q.range + ')'), h('span', { class: 'mtile-count' }, plural(allRows.length, 'donor'))),
-      h('div', { class: 'mtile-big' }, numBtn(money(q.total), title, allRows, { amount: function (r) { return r.isReceived ? r.m.afGiven : C.openAmount(r); }, amountLabel: 'In or expected' })),
+      h('div', { class: 'mtile-big' }, numBtn(money(q.total), title, allRows, { amount: q.amountOf, amountLabel: 'In or expected' })),
       h('div', { class: 'qsub' }, money(q.received) + ' in so far + ' + money(q.expected) + ' still expected'),
       q.total > 0 ? bar : h('div', { class: 'stack' }),
       h('ul', { class: 'parts' }, QPARTS.map(function (p) {
         var part = q.parts[p.key];
         return h('li', null, h('i', { class: 'swatch ' + p.key, 'aria-hidden': 'true' }), p.label,
-          h('span', { class: 'amt' }, numBtn(money(part.amount), q.label + ': ' + p.label, part.rows, { amount: p.key === 'received' ? function (r) { return r.m.afGiven; } : C.openAmount, amountLabel: p.key === 'received' ? 'Received' : 'Still to come' })));
+          h('span', { class: 'amt' }, numBtn(money(part.amount), q.label + ': ' + p.label, part.rows, { amount: part.amountOf, amountLabel: p.key === 'received' ? 'Received this quarter' : 'Still to come' })));
       })));
   }
 
@@ -1845,8 +2140,10 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       var range = state.repRange === 'custom'
         ? { from: state.repFrom || C.dateRange('fytd', app, today).from, to: state.repTo || C.dateRange('fytd', app, today).to, label: 'Custom range' }
         : C.dateRange(state.repRange, app, today);
-      var gifts = C.receivedBetween(C.applyFilters(all, { lead: state.repLead, type: state.repType }, false), range.from, range.to);
-      var gTotal = gifts.reduce(function (t, r) { return t + r.m.afGiven; }, 0);
+      // One line per gift: linked rows list each Bloomerang gift or payment on its own date.
+      var gifts = C.receivedBetween(C.applyFilters(all, { lead: state.repLead, type: state.repType }, false), range.from, range.to)
+        .map(function (g) { return Object.create(g.r, { giftDate: { value: g.date }, giftAmount: { value: g.amount } }); });
+      var gTotal = gifts.reduce(function (t, r) { return t + r.giftAmount; }, 0);
       var controls = [repSelect('Range', 'repRange', [['thisMonth', 'This month'], ['thisQuarter', 'This quarter'], ['lastQuarter', 'Last quarter'], ['fytd', 'Fiscal year to date'], ['custom', 'Custom dates']])];
       if (state.repRange === 'custom') {
         var from = h('input', { type: 'date', 'aria-label': 'From', value: range.from, onchange: function () { state.repFrom = from.value; render(); } });
@@ -1858,14 +2155,14 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         subtitle: range.label + ' (' + fmtDate(range.from) + ' – ' + fmtDate(range.to) + ') · ' + filterLine() + plural(gifts.length, 'gift') + ' · ' + money(gTotal),
         controls: controls.concat(leadTypeControls(all)),
         content: gifts.length ? repTable([
-          ['Received', function (r) { return fmtDate(r.givenDate); }],
+          ['Received', function (r) { return fmtDate(r.giftDate); }],
           ['Donor', function (r) { return C.listName(r); }],
           ['Acknowledge as', function (r) { return C.text(r.cells.ackFormal); }],
           ['Type', function (r) { return C.text(r.cells.type); }],
           ['Lead', function (r) { return C.text(r.cells.lead); }],
           ['Purpose', function (r) { return C.text(r.cells.afPurpose); }],
-          ['Amount', function (r) { return money(r.m.afGiven); }, 'n']
-        ], gifts, { notes: state.repNotes, total: ['Total', '', '', '', '', '', money(gTotal)] }) : h('p', { class: 'empty' }, 'No gifts with an AF Given date in this range.')
+          ['Amount', function (r) { return money(r.giftAmount); }, 'n']
+        ], gifts, { notes: state.repNotes, total: ['Total', '', '', '', '', '', money(gTotal)] }) : h('p', { class: 'empty' }, 'No gifts received in this range.')
       };
     }
     if (state.report === 'portfolio') {
@@ -1939,7 +2236,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
             line('Donors with PF activity', String(pf.rows.length), ''))),
           q ? [h('h3', null, 'This quarter: ' + q.label + ' (' + q.range + ')'),
             h('table', { class: 'sum-table' }, h('tbody', null,
-              line('In so far', money(q.received), 'by AF Given date'),
+              line('In so far', money(q.received), blConnected() ? 'by gift date' : 'by AF Given date'),
               line('Committed, not in yet', money(q.parts.committed.amount), ''),
               line('Asked', money(q.parts.asked.amount), ''),
               line('Prospect estimate', money(q.parts.prospect.amount), ''),
@@ -2052,11 +2349,15 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
           h('li', null, 'Month Expected is read as a month name, abbreviation, date or month/year. Months without a year are placed in ' + d.app.fiscalYearLabel + ' (July to June).'),
           h('li', null, 'Only the ' + d.app.tab + ' tab is read. Grants are its Corporate and Foundation rows; the FY27 Grants tab isn\u2019t read, so nothing is counted twice.'),
           h('li', null, 'The Persistence Fund is counted separately and never added into Annual Fund totals. Its goal is a pledge goal, so it is compared with PF Committed.'),
-          h('li', null, 'The Lead filter uses Lead for the Annual Fund and PF Lead (or Lead, when PF Lead is blank) for the Persistence Fund.')))),
+          h('li', null, 'The Lead filter uses Lead for the Annual Fund and PF Lead (or Lead, when PF Lead is blank) for the Persistence Fund.'),
+          blConnected() ? [
+            h('li', null, 'Rows with a Bloomerang ID use Bloomerang’s finalized gifts and pledges whenever it has any this fiscal year. Received = gifts and pledge payments; still owed = this year’s pledge installments not yet paid. The sheet is never changed; where it disagrees, the row is listed under Data checks.'),
+            h('li', null, 'Annual Fund = Bloomerang’s General and Unrestricted funds, counting only installments due this fiscal year. Persistence Fund = the Persistence Fund, counting the full pledge. A household counts its own gifts plus its members’, unless a member has a row of their own.'),
+            h('li', null, 'The Bloomerang copy refreshes every hour from 7 AM to 7 PM. It holds only names, IDs, dates, funds and amounts: no card, bank or contact details.')] : null))),
       h('details', { class: 'fold', id: 'checks' },
         h('summary', null, 'Data checks ', h('span', { class: 'count' }, '(' + issues.length + ')')),
         h('div', { class: 'fold-body' }, issues.length ? h('ul', { class: 'issues' }, issues.map(function (i) {
-          return h('li', null, i.message, i.items ? h('ul', null, i.items.slice(0, 30).map(function (x) {
+          return h('li', null, i.message, i.kind === 'blUnmatched' ? [' ', h('button', { class: 'linkish', type: 'button', onclick: openUnmatched }, 'Review them')] : null, i.kind === 'blSync' ? [' ', h('button', { class: 'linkish', type: 'button', onclick: openBlStatus }, 'Details')] : null, i.items ? h('ul', null, i.items.slice(0, 30).map(function (x) {
             return h('li', null, nameBtn(x.row), ' · ', x.field, ': “', String(x.value), '”');
           })) : null);
         })) : h('p', { class: 'empty' }, 'Everything reads cleanly.'))),
@@ -2124,7 +2425,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     renderDrawer();
   }
 
-  function openNewDrawer() {
+  function openNewDrawer(prefill) {
+    if (!$('#modal').hidden) closeModal();
+    state.newPrefill = prefill && prefill.bloomerangId ? prefill : null;
     state.lastFocus = document.activeElement;
     state.drawerRow = null;
     state.drawerMode = 'new';
@@ -2136,7 +2439,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     if (d.hidden) return;
     d.hidden = true; clear(d);
     $('#modal-scrim').hidden = true;
-    state.drawerRow = null; state.drawerMode = null;
+    state.drawerRow = null; state.drawerMode = null; state.newPrefill = null;
     if (state.lastFocus && document.contains(state.lastFocus)) state.lastFocus.focus();
   }
 
@@ -2148,7 +2451,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       list.forEach(function (c) { used[c.key] = true; });
       return { title: g.title, cols: list };
     });
-    var rest = cols.filter(function (c) { return !used[c.key]; });
+    var rest = cols.filter(function (c) { return !used[c.key] && c.key !== 'draftLink'; });
     if (rest.length) out.push({ title: 'Other columns', cols: rest });
     return out.filter(function (g) { return g.cols.length; });
   }
@@ -2166,12 +2469,18 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var body = h('div', { class: 'drawer-body' });
     var canEdit = state.user && state.user.canEdit;
     var newValues = {};
+    var prefill = mode === 'new' ? (state.newPrefill || {}) : {};
     var formulaKeys = mode === 'new' ? usuallyFormulas() : {};
+    if (mode === 'edit') {
+      var panel = bloomerangPanel(rec, canEdit); if (panel) body.appendChild(panel);
+      var docs = documentsPanel(rec, canEdit); if (docs) body.appendChild(docs);
+    }
+    if (mode === 'new' && prefill.bloomerangId) body.appendChild(h('p', { class: 'drawer-note bl-note' }, 'Filled in from Bloomerang #' + prefill.bloomerangId + '. Check the Type, Lead and Month Expected before adding.'));
     groupedColumns().forEach(function (g) {
       var fields = h('div', { class: 'fields' });
       g.cols.forEach(function (col) {
         if (mode === 'new' && formulaKeys[col.key]) return;
-        fields.appendChild(mode === 'new' ? newField(col, newValues) : editField(rec, col, canEdit));
+        fields.appendChild(mode === 'new' ? newField(col, newValues, prefill) : editField(rec, col, canEdit));
       });
       if (fields.childNodes.length) body.appendChild(h('div', { class: 'fieldset' }, h('h3', null, g.title), fields));
     });
@@ -2212,11 +2521,12 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   function drawerTitle(rec, mode) {
     return h('div', { id: 'drawer-titleblock' },
-      h('h2', { id: 'drawer-title' }, mode === 'new' ? 'Add a prospect' : rec.name),
+      h('h2', { id: 'drawer-title' }, mode === 'new' ? (state.newPrefill ? 'Add a donor from Bloomerang' : 'Add a prospect') : rec.name),
       mode === 'new'
         ? h('div', { class: 'chips' }, 'Adds a new row at the bottom of ' + state.data.app.tab + '.')
         : h('div', { class: 'chips' }, h('span', { class: 'chip ' + rec.stage }, C.STAGE_LABEL[rec.stage]), 'Row ' + rec.row + ' in the sheet',
-          rec.hasPf ? h('span', { class: 'chip' }, 'Persistence Fund') : null));
+          rec.hasPf ? h('span', { class: 'chip' }, 'Persistence Fund') : null,
+          rec.bl ? h('span', { class: 'chip bl' }, 'Linked to Bloomerang') : null));
   }
 
   function refreshDrawerTitle() {
@@ -2287,9 +2597,10 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var isFormula = rec.formulas.indexOf(col.key) !== -1;
     var stateEl = h('span', { class: 'state', 'aria-live': 'polite' });
     var wrap = h('div', { class: 'field' + (WIDE[col.key] || col.type === 'longtext' ? ' wide' : '') });
-    var label = h('label', { for: 'f-' + col.key }, h('span', null, col.header), stateEl);
+    var blTag = blTagFor(rec, col.key);
+    var label = h('label', { for: 'f-' + col.key }, h('span', null, col.header), blTag, stateEl);
     if (!canEdit || isFormula) {
-      add(wrap, [h('label', null, h('span', null, col.header), isFormula ? h('span', { class: 'tag', title: 'Calculated by a formula in the sheet' }, 'formula') : null),
+      add(wrap, [h('label', null, h('span', null, col.header), isFormula ? h('span', { class: 'tag', title: 'Calculated by a formula in the sheet' }, 'formula') : null, blTag),
         h('div', { class: 'ro', 'data-formula-key': isFormula ? col.key : null }, col.type === 'money' && typeof value === 'number' ? money(value) : (/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? fmtDate(value) : (displayValue(col, value) || '—')))]);
       return wrap;
     }
@@ -2342,9 +2653,11 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return wrap;
   }
 
-  function newField(col, values) {
+  function newField(col, values, prefill) {
     var wrap = h('div', { class: 'field' + (WIDE[col.key] || col.type === 'longtext' ? ' wide' : '') });
-    var f = inputFor(col, '', false);
+    var start = prefill && prefill[col.key] !== undefined ? prefill[col.key] : '';
+    if (start !== '') values[col.key] = start;
+    var f = inputFor(col, start, false);
     f.input.addEventListener('input', function () { values[col.key] = f.get(); });
     f.input.addEventListener('change', function () { values[col.key] = f.get(); });
     add(wrap, [h('label', { for: 'f-' + col.key }, h('span', null, col.header)), f.el]);
@@ -2356,6 +2669,339 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     for (var i = 0; i < rows.length; i++) if (rows[i].row === record.row) { rows[i] = record; break; }
     state.rows = C.prepare(state.data);
     scheduleRender();
+  }
+
+  /* ============================== Bloomerang ================================ */
+
+  var BL_KIND = { donation: 'Gift', payment: 'Pledge payment', pledge: 'Pledge', installment: 'Installment due' };
+  var BL_FLAG_KINDS = { blDiff: true, blMissing: true, blNotFound: true, blDup: true };
+
+  /** "page uses Bloomerang" on the sheet fields whose numbers Bloomerang replaces. */
+  function blTagFor(rec, key) {
+    var on = ((key === 'afCommitted' || key === 'afGiven') && rec.source.af === 'bloomerang') || (key === 'pfCommitted' && rec.source.pf === 'bloomerang');
+    return on ? h('span', { class: 'tag bl', title: 'The page counts Bloomerang’s numbers for this donor. The sheet keeps what’s typed here.' }, 'page uses Bloomerang') : null;
+  }
+
+  function blStat(label, value) {
+    return h('div', { class: 'bl-stat' }, h('div', { class: 'stat-label' }, label), h('div', { class: 'bl-stat-value' }, value));
+  }
+
+  function bloomerangPanel(rec, canEdit) {
+    var B = state.data.bloomerang;
+    if (!B || !B.connected) return null;
+    var box = h('div', { class: 'fieldset bl-panel' }, h('h3', null, 'Bloomerang'));
+    if (!B.rows) { box.appendChild(h('p', { class: 'muted' }, 'Not synced yet. Ask Josh to run setupBloomerang() in Apps Script.')); return box; }
+    var flags = rec.flags.filter(function (f) { return BL_FLAG_KINDS[f.kind]; });
+    if (rec.bl) {
+      var b = rec.bl, af = b.af || {}, pf = b.pf || {};
+      box.appendChild(h('p', { class: 'bl-accts' }, b.accounts.map(function (a, i) {
+        return [i ? ' · ' : '', h('strong', null, '#' + (a.acct || a.id)), ' ' + a.name, a.viaHousehold ? h('span', { class: 'muted' }, ' (household member)') : null];
+      })));
+      box.appendChild(h('div', { class: 'bl-stats' },
+        blStat('AF received', money(af.received)), blStat('AF committed', money(af.committed)), blStat('Still owed', money(af.owed)), blStat('PF pledged', money(pf.committed))));
+      box.appendChild(h('p', { class: 'drawer-note' }, rec.source.af === 'bloomerang'
+        ? 'The page counts these Annual Fund numbers instead of the sheet’s. The sheet isn’t changed.'
+        : 'No Annual Fund gift or installment this fiscal year in Bloomerang, so the page counts the sheet.'));
+      if (flags.length) box.appendChild(h('ul', { class: 'bl-flags' }, flags.map(function (f) { return h('li', null, h('strong', null, f.field + ': '), String(f.value)); })));
+      var gifts = b.gifts || [];
+      if (gifts.length) {
+        var shown = gifts.slice(0, 8);
+        var tbody = h('tbody', null, shown.map(giftRow));
+        var more = gifts.length > shown.length ? h('button', { class: 'linkish', type: 'button', onclick: function () {
+          clear(tbody); add(tbody, gifts.map(giftRow)); more.remove();
+        } }, 'Show all ' + gifts.length) : null;
+        box.appendChild(h('div', { class: 'table-wrap' }, h('table', { class: 'bl-gifts' },
+          h('thead', null, h('tr', null, h('th', null, 'Date'), h('th', null, 'What'), h('th', null, 'Fund'), h('th', { class: 'n' }, 'Amount'))), tbody)));
+        if (more) box.appendChild(more);
+      }
+    } else {
+      if (flags.length) box.appendChild(h('ul', { class: 'bl-flags' }, flags.map(function (f) { return h('li', null, h('strong', null, f.field + ': '), String(f.value)); })));
+      var sug = rec.blSuggestions || [];
+      if (sug.length) {
+        box.appendChild(h('p', null, 'Not linked yet. ' + (sug.length === 1 ? 'This looks like a match:' : 'These look like matches:')));
+        box.appendChild(h('ul', { class: 'bl-sugs' }, sug.map(function (c) {
+          return h('li', null, h('div', null, h('strong', null, c.name), ' #' + (c.acct || c.id), h('span', { class: 'muted' }, ' · ' + (c.type || '') + ' · ' + c.why)),
+            canEdit ? h('button', { class: 'btn btn-small', type: 'button', onclick: function (e) { linkRow(rec.row, c.acct || c.id, e.currentTarget); } }, 'Link this donor') : null);
+        })));
+      } else if (!C.text(rec.cells.bloomerangId)) {
+        box.appendChild(h('p', { class: 'muted' }, 'Not linked. To link this donor, copy the number after # in their Bloomerang header into Bloomerang ID below.'));
+      }
+    }
+    var st = B.status || {};
+    box.appendChild(h('p', { class: 'drawer-note' }, st.lastGoodAt ? 'Bloomerang copy from ' + C.stamp(st.lastGoodAt) + '.' : ''));
+    return box;
+  }
+
+  function giftRow(g) {
+    return h('tr', null, h('td', null, fmtDate(g.date)), h('td', null, BL_KIND[g.kind] || g.kind), h('td', null, g.fund), h('td', { class: 'n' }, money(g.amount)));
+  }
+
+  /** Writes a Bloomerang account number into a row's Bloomerang ID, then reloads. */
+  function linkRow(rowNumber, acct, btn, after) {
+    var rec = recordByRow(rowNumber);
+    if (!rec) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Linking…'; }
+    var cur = C.text(rec.cells.bloomerangId);
+    api('update', { row: rec.row, id: rec.id, key: 'bloomerangId', expected: rec.cells.bloomerangId, value: cur ? cur + ', ' + acct : String(acct) }).then(function (res) {
+      replaceRecord(res.record);
+      toast('Linked ' + rec.name + ' to Bloomerang #' + acct + '.');
+      return loadAll().then(function () { if (after) after(); });
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+      handleError(err);
+    });
+  }
+
+  function openUnmatched() {
+    var u = C.unmatched(state.data);
+    var canEdit = state.user && state.user.canEdit;
+    var body = h('div', null,
+      h('p', { class: 'muted' }, 'These donors gave to the Annual Fund in Bloomerang this fiscal year, but no row on the sheet has their Bloomerang ID, so the page doesn’t count them. Link one to an existing row, or add it to the sheet.'),
+      u.list.length ? h('div', { class: 'table-wrap' }, h('table', null,
+        h('thead', null, h('tr', null, h('th', null, 'Donor'), h('th', null, 'Last gift'), h('th', { class: 'n' }, 'Received'), h('th', { class: 'n' }, 'Committed'), h('th', null, ''))),
+        h('tbody', null, u.list.map(function (d) {
+          var likely = (d.likelyRows || []).map(recordByRow).filter(Boolean)[0];
+          var action = !canEdit ? null : likely
+            ? h('button', { class: 'btn btn-small', type: 'button', title: 'Writes #' + d.acct + ' into Bloomerang ID on row ' + likely.row, onclick: function (e) { linkRow(likely.row, d.acct || d.id, e.currentTarget, openUnmatched); } }, 'Link to ' + likely.name)
+            : h('button', { class: 'btn btn-ghost btn-small', type: 'button', onclick: function () { openNewDrawer(prefillFrom(d)); } }, 'Add to sheet');
+          return h('tr', null,
+            h('td', null, h('strong', null, d.name), h('div', { class: 'muted small' }, '#' + (d.acct || d.id) + (d.type ? ' · ' + d.type : '') + (likely ? ' · looks like row ' + likely.row : ''))),
+            h('td', { class: 'nowrap' }, d.lastGiven ? fmtDate(d.lastGiven) : '—'),
+            h('td', { class: 'n' }, money(d.received)),
+            h('td', { class: 'n' }, money(d.committed)),
+            h('td', null, action));
+        })))) : h('p', { class: 'empty' }, 'Everyone who gave this fiscal year is on the sheet.'));
+    showModal('Bloomerang donors not on the sheet', plural(u.count, 'donor') + ' · ' + money(u.received) + ' received' + (u.count > u.list.length ? ' · showing the largest ' + u.list.length : ''), body);
+  }
+
+  /** A new row filled in from a Bloomerang donor: the sheet's conventions, nothing invented. */
+  function prefillFrom(d) {
+    var p = { bloomerangId: String(d.acct || d.id) };
+    var isPerson = /individual/i.test(d.type || '');
+    if (isPerson && (d.first || d.last)) { p.first = d.first; p.last = d.last; }
+    else {
+      var words = String(d.name || '').trim().split(/\s+/);
+      p.last = words.length > 1 ? words.pop() : '';
+      p.first = words.join(' ');
+    }
+    var typeCol = state.data.columns.find(function (c) { return c.key === 'type'; });
+    var types = typeCol && typeCol.options && typeCol.options.values || [];
+    if (isPerson && (!types.length || types.indexOf('Individual') !== -1)) p.type = 'Individual';
+    if (d.committed > 0) { p.afConservative = d.committed; p.afOptimistic = d.committed; }
+    if (d.owed > 0) { if (d.committedDate) p.afCommitted = d.committedDate; }
+    else if (d.lastGiven) {
+      p.afGiven = d.lastGiven;
+      p.month = C.MONTHS[Number(d.lastGiven.slice(5, 7)) - 1];
+    }
+    return p;
+  }
+
+  function openBlStatus() {
+    var B = state.data.bloomerang || {}, st = B.status || {};
+    var canEdit = state.user && state.user.canEdit;
+    var linked = state.rows.filter(function (r) { return r.bl; }).length;
+    var sug = state.rows.filter(function (r) { return r.blSuggestions && r.blSuggestions.length; }).length;
+    var u = C.unmatched(state.data);
+    var msg = h('div', { 'aria-live': 'polite' });
+    var btn = canEdit ? h('button', { class: 'btn', type: 'button', onclick: function () {
+      btn.disabled = true; btn.textContent = 'Syncing… this can take a minute';
+      api('syncNow').then(function (res) {
+        toast(res.status.ok ? 'Synced with Bloomerang.' : 'The sync didn’t finish: ' + res.status.message);
+        closeModal();
+        return loadAll();
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = 'Sync now';
+        if (!handleError(err)) { clear(msg); msg.appendChild(h('p', { class: 'field-error' }, err.message)); }
+      });
+    } }, 'Sync now') : null;
+    var body = h('div', { class: 'bl-status-body' },
+      h('p', null, st.ok ? 'The last sync finished ' + C.stamp(st.attemptAt) + '.' : (st.attemptAt ? 'The last sync, ' + C.stamp(st.attemptAt) + ', didn’t finish: ' + (st.message || 'no reason given') : (st.message || 'Not synced yet.'))),
+      st.lastGoodAt ? h('p', null, 'The page is using the copy from ' + C.stamp(st.lastGoodAt) + '.') : null,
+      h('ul', null,
+        h('li', null, plural(linked, 'row') + ' linked to Bloomerang'),
+        sug ? h('li', null, plural(sug, 'row') + ' with a possible match to link') : null,
+        h('li', null, plural(u.count, 'Bloomerang donor') + ' not on the sheet', u.count ? [' · ', h('button', { class: 'linkish', type: 'button', onclick: openUnmatched }, 'Review')] : null)),
+      h('p', { class: 'muted' }, 'It syncs on its own every hour from 7 AM to 7 PM. Only names, IDs, dates, funds and amounts are copied: no card, bank or contact details. Bloomerang is only ever read, never changed.'),
+      btn ? h('div', { class: 'drawer-actions' }, btn) : null, msg);
+    showModal('Bloomerang', null, body);
+  }
+
+  /* ============================== Drafts (Phase 3) ========================= */
+
+  function draftsOn() { var d = state.data && state.data.drafts; return !!(d && d.enabled); }
+
+  function documentsPanel(rec, canEdit) {
+    if (!draftsOn()) return null;
+    var link = C.text(rec.cells.draftLink);
+    var box = h('div', { class: 'fieldset docs-panel' }, h('h3', null, 'Agreements & invoices'));
+    if (canEdit) {
+      box.appendChild(h('div', { class: 'docs-actions' },
+        h('button', { class: 'btn btn-small', type: 'button', onclick: function () { openDraft(rec.row, 'agreement'); } }, 'Draft gift agreement'),
+        h('button', { class: 'btn btn-ghost btn-small', type: 'button', onclick: function () { openDraft(rec.row, 'invoice'); } }, 'Draft invoice')));
+    }
+    box.appendChild(h('p', { class: 'drawer-note' }, /^https:\/\/docs\.google\.com\//.test(link)
+      ? ['Latest draft: ', h('a', { href: link, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Google Docs')]
+      : 'Drafts are saved as Google Docs in the agreements folder. Nothing is ever sent.'));
+    return box;
+  }
+
+  /** Looks up email, address and past payments, then shows the pre-filled review form. */
+  function openDraft(rowNumber, kind) {
+    var rec = recordByRow(rowNumber);
+    if (!rec) return;
+    var title = kind === 'invoice' ? 'Draft an invoice' : 'Draft a gift agreement';
+    state.lastFocus = document.activeElement;
+    showModal(title, rec.name, h('p', { class: 'muted', 'aria-live': 'polite' }, 'Filling it in from the sheet and Bloomerang…'));
+    api('draftLookup', { row: rec.row }).then(function (look) {
+      var fresh = recordByRow(rowNumber) || rec;
+      var v = C.draftSuggest(fresh, state.data, look, kind, new Date(), state.user && state.user.email);
+      showModal(title, fresh.name, draftForm(fresh, kind, v, look));
+    }).catch(function (err) {
+      if (handleError(err)) return;
+      showModal(title, rec.name, h('p', { class: 'field-error' }, err.message));
+    });
+  }
+
+  function draftForm(rec, kind, v, look) {
+    var cfg = state.data.drafts;
+    var wrap = h('div', { class: 'draft-form' });
+    var status = h('div', { 'aria-live': 'polite' });
+    var field = function (label, input, wide, note) {
+      return h('div', { class: 'field' + (wide ? ' wide' : '') }, h('label', null, h('span', null, label)), input, note ? h('div', { class: 'field-note' }, note) : null);
+    };
+    var text = function (key, opts) {
+      opts = opts || {};
+      var el = opts.area ? h('textarea', { rows: opts.rows || '3' }) : h('input', { type: opts.type || 'text', inputmode: opts.money ? 'decimal' : null, autocomplete: 'off' });
+      el.value = opts.money ? moneyInput(v[key]) : (v[key] === undefined || v[key] === null ? '' : String(v[key]));
+      el.addEventListener('input', function () { v[key] = opts.money ? C.parseMoney(el.value).value : el.value; if (opts.after) opts.after(); });
+      return el;
+    };
+    var contact = h('select', null, (cfg.contacts || []).map(function (c) { return h('option', { value: c.name }, c.name + (c.title ? ' · ' + c.title : '')); }));
+    contact.value = v.contact || '';
+    contact.addEventListener('change', function () { v.contact = contact.value; });
+
+    if (look && look.note) wrap.appendChild(h('p', { class: 'bl-notice' }, look.note));
+    var fields = h('div', { class: 'fields' });
+    fields.appendChild(field('Date', text('date', { type: 'date' })));
+    fields.appendChild(field('Contact at the bottom', contact));
+
+    if (kind === 'invoice') {
+      fields.appendChild(field('Bill To', text('billTo'), true));
+      fields.appendChild(field('Address', text('address', { area: true, rows: '2' }), true, look && look.source === 'bloomerang' ? 'From Bloomerang' : null));
+      fields.appendChild(field('Due', text('due', { type: 'date' })));
+      fields.appendChild(field('Item', text('item')));
+      fields.appendChild(field('Purpose', text('purpose'), true));
+      fields.appendChild(field('Qty', text('qty')));
+      fields.appendChild(field('Amount', text('amount', { money: true })));
+      fields.appendChild(field('Balance due', text('balance', { money: true })));
+      fields.appendChild(h('p', { class: 'field-note wide' }, 'Invoice No. and Customer ID are left blank for whoever sends it.'));
+      wrap.appendChild(fields);
+    } else {
+      fields.appendChild(field('Donor', text('donor'), true, 'As it should read on the agreement (Formal Acknowledgement Name).'));
+      fields.appendChild(field('Email', text('email'), true, look && look.source === 'bloomerang' ? 'From Bloomerang' : null));
+      fields.appendChild(field('Purpose', text('purpose', { area: true }), true));
+      wrap.appendChild(fields);
+      wrap.appendChild(paymentsEditor(v));
+    }
+    var create = h('button', { class: 'btn', type: 'button' }, 'Create Google Doc');
+    create.addEventListener('click', function () {
+      create.disabled = true; create.textContent = 'Creating…';
+      clear(status);
+      var values = JSON.parse(JSON.stringify(v));
+      api('draftCreate', { row: rec.row, id: rec.id, kind: kind, values: values }).then(function (res) {
+        if (res.record) replaceRecord(res.record);
+        if (state.drawerMode === 'edit' && state.drawerRow === rec.row && !$('#drawer').hidden) renderDrawer();
+        loadLog();
+        showModal(kind === 'invoice' ? 'Invoice drafted' : 'Gift agreement drafted', res.name, draftDone(res));
+      }).catch(function (err) {
+        create.disabled = false; create.textContent = 'Create Google Doc';
+        if (!handleError(err)) status.appendChild(h('div', { class: 'field-error', role: 'alert' }, err.message));
+      });
+    });
+    wrap.appendChild(h('div', { class: 'drawer-actions' }, create, h('button', { class: 'btn btn-ghost', type: 'button', onclick: closeModal }, 'Cancel')));
+    wrap.appendChild(status);
+    wrap.appendChild(h('p', { class: 'drawer-note' }, 'The Doc is saved in the agreements folder and linked on this row. Nothing is sent: review it, then download a PDF and email it yourself.'));
+    return wrap;
+  }
+
+  function moneyInput(n) { return n || n === 0 ? Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) : ''; }
+
+  /** Yearly payments, the pledge wording and the total; all kept in step as they're edited. */
+  function paymentsEditor(v) {
+    var box = h('div', { class: 'payments' });
+    var max = (state.data.drafts && state.data.drafts.maxGifts) || 5;
+    var dirty = { pledge1: false, pledge2: false };
+    function redraw() {
+      clear(box);
+      var multi = v.gifts.length > 1;
+      box.appendChild(h('h3', null, 'Payments ', h('span', { class: 'muted' }, multi ? '(multi-year agreement)' : '(one payment: single-gift agreement)')));
+      var rows = v.gifts.map(function (g, i) {
+        var num = function (key) {
+          var el = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': (key === 'af' ? 'Annual Fund' : 'Persistence Fund') + ', payment ' + (i + 1) });
+          el.value = moneyInput(g[key]);
+          el.addEventListener('input', function () { g[key] = C.parseMoney(el.value).value || 0; changed(); });
+          return el;
+        };
+        var fy = h('input', { type: 'number', min: '2000', max: '2100', 'aria-label': 'Fiscal year, payment ' + (i + 1) });
+        fy.value = String(g.fy);
+        fy.addEventListener('input', function () { g.fy = Number(fy.value) || g.fy; changed(); });
+        var due = h('input', { type: 'date', 'aria-label': 'Due date, payment ' + (i + 1) });
+        due.value = g.due || '';
+        due.addEventListener('input', function () { g.due = due.value; });
+        var paid = h('input', { type: 'checkbox', 'aria-label': 'Paid, payment ' + (i + 1) });
+        paid.checked = !!g.paid;
+        var paidOn = h('input', { type: 'date', 'aria-label': 'Paid on, payment ' + (i + 1) });
+        paidOn.value = g.paidDate || '';
+        paidOn.disabled = !g.paid;
+        paid.addEventListener('change', function () { g.paid = paid.checked; paidOn.disabled = !g.paid; });
+        paidOn.addEventListener('input', function () { g.paidDate = paidOn.value; });
+        return h('tr', null,
+          h('td', null, 'Gift #' + (i + 1)), h('td', null, fy), h('td', null, num('af')), h('td', null, num('pf')), h('td', null, due),
+          h('td', { class: 'paid' }, h('label', null, paid, ' Paid'), paidOn),
+          h('td', null, v.gifts.length > 1 ? h('button', { class: 'linkish', type: 'button', 'aria-label': 'Remove payment ' + (i + 1), onclick: function () { v.gifts.splice(i, 1); changed(true); } }, 'Remove') : null));
+      });
+      box.appendChild(h('div', { class: 'table-wrap' }, h('table', { class: 'pay-table' },
+        h('thead', null, h('tr', null, h('th', null, ''), h('th', null, 'Fiscal year'), h('th', null, 'Annual Fund'), h('th', null, 'Persistence Fund'), h('th', null, 'Due date'), h('th', null, 'Paid'), h('th', null, ''))),
+        h('tbody', null, rows))));
+      if (v.gifts.length < max) {
+        box.appendChild(h('button', { class: 'linkish', type: 'button', onclick: function () {
+          var last = v.gifts[v.gifts.length - 1];
+          var next = { fy: last.fy + 1, af: last.af, pf: 0, due: last.due ? (Number(last.due.slice(0, 4)) + 1) + last.due.slice(4) : '', paid: false, paidDate: '' };
+          v.gifts.push(next); changed(true);
+        } }, '+ Add a year'));
+      }
+      var p1 = h('input', { type: 'text', 'aria-label': 'Pledge, line 1' }); p1.value = v.pledge1 || '';
+      var p2 = h('input', { type: 'text', 'aria-label': 'Pledge, line 2' }); p2.value = v.pledge2 || '';
+      p1.addEventListener('input', function () { v.pledge1 = p1.value; dirty.pledge1 = true; });
+      p2.addEventListener('input', function () { v.pledge2 = p2.value; dirty.pledge2 = true; });
+      if (multi) box.appendChild(h('div', { class: 'field wide' }, h('label', null, h('span', null, 'Pledge (as it reads on the agreement)')), p1, p2));
+      var total = v.gifts.reduce(function (t, g) { return t + (g.af || 0) + (g.pf || 0); }, 0);
+      box.appendChild(h('p', { class: 'pay-total' }, (multi ? 'Total pledge: ' : 'Total gift: '), h('strong', { id: 'draft-total' }, C.draftMoney(total))));
+    }
+    function changed(full) {
+      var lines = C.draftPledgeLines(v.gifts);
+      if (!dirty.pledge1) v.pledge1 = lines[0];
+      if (!dirty.pledge2) v.pledge2 = lines[1];
+      if (full) { redraw(); return; }
+      var t = box.querySelector('#draft-total');
+      if (t) t.textContent = C.draftMoney(v.gifts.reduce(function (s, g) { return s + (g.af || 0) + (g.pf || 0); }, 0));
+      var ins = box.querySelectorAll('input[aria-label^="Pledge, line"]');
+      if (ins[0] && !dirty.pledge1) ins[0].value = v.pledge1 || '';
+      if (ins[1] && !dirty.pledge2) ins[1].value = v.pledge2 || '';
+    }
+    redraw();
+    return box;
+  }
+
+  function draftDone(res) {
+    var url = String(res.url || '');
+    var safeUrl = /^https:\/\/docs\.google\.com\//.test(url) ? url : null;
+    return h('div', { class: 'draft-done' },
+      h('p', null, h('strong', null, 'Saved in the agreements folder.'), res.linkSaved ? ' The link is on this row (Latest Draft).' : ' The link couldn’t be saved on the row; it’s in Recent changes.'),
+      safeUrl ? h('p', null, h('a', { class: 'btn', href: safeUrl, target: '_blank', rel: 'noopener noreferrer' }, 'Open the draft')) : null,
+      (res.warnings || []).length ? h('ul', { class: 'bl-flags' }, res.warnings.map(function (w) { return h('li', null, w); })) : null,
+      h('p', { class: 'muted' }, 'Nothing was sent. Review it in Google Docs, then download a PDF and email it yourself.'),
+      h('div', { class: 'drawer-actions' }, h('button', { class: 'btn btn-ghost', type: 'button', onclick: closeModal }, 'Done')));
   }
 
   /* ============================== Tooltip ================================== */
@@ -2388,6 +3034,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   function start() {
     $('#refresh-btn').addEventListener('click', function () { loadAll(); });
     $('#signout-btn').addEventListener('click', signOut);
+    $('#bl-status').addEventListener('click', function () { if (state.data) openBlStatus(); });
     $('#checks-link').addEventListener('click', function () {
       state.openChecks = true;
       if (state.view !== 'dashboard') location.hash = '#/'; else afterRender();
