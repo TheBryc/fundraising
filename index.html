@@ -206,6 +206,52 @@ main.refreshing { opacity: .55; pointer-events: none; }
 .stage-chip[aria-pressed="true"] .n { color: var(--b100); }
 .donor-table td:first-child { min-width: 170px; }
 
+/* ------------------------------ Donors page: groups -------------------- */
+.title-row { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; }
+.title-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink2); cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--b600); }
+.az { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 10px; position: sticky; top: 56px; z-index: 5; background: var(--surface); padding: 6px 0; }
+.az button, .az span { min-width: 26px; height: 28px; display: inline-grid; place-items: center; font-weight: 700; font-size: 13px; border-radius: 6px; }
+.az button { border: 0; background: var(--b100); color: var(--b800); cursor: pointer; }
+.az button:hover { background: var(--b600); color: var(--k0); }
+.az span { color: var(--k300); }
+.group-row th { background: var(--k100); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); scroll-margin-top: 110px; }
+.group-label { font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--g800); letter-spacing: .02em; margin-right: 10px; }
+.group-meta { font-size: 12.5px; color: var(--muted); font-weight: 400; }
+
+/* ------------------------------ Reports ------------------------------- */
+.rep-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.rep-pick { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; display: grid; gap: 3px; box-shadow: var(--shadow); }
+.rep-pick strong { font-size: 15px; color: var(--ink); }
+.rep-pick span { font-size: 13px; color: var(--muted); }
+.rep-pick:hover { border-color: var(--b300); }
+.rep-pick[aria-selected="true"] { border-color: var(--b600); box-shadow: inset 0 0 0 1px var(--b600), var(--shadow); background: var(--b100); }
+.rep-controls .spacer { flex: 1; }
+.rep-controls input[type=date] { font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.rep-head h2 { margin-bottom: 2px; }
+.rep-table { font-size: 13.5px; }
+.rep-table tr.has-notes td { border-bottom: 0; }
+.rep-table .note-row td { font-size: 12.5px; color: var(--ink2); padding-top: 0; font-style: italic; }
+.rep-flag { background: var(--b100); padding: 8px 12px; border-radius: 8px; font-size: 13.5px; }
+.rep-lead { margin-bottom: 24px; }
+.rep-lead h3 { font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--g800); margin: 0 0 6px; }
+.rep-group h3, .rep-group h4 { margin: 14px 0 4px; font-size: 14px; color: var(--ink2); }
+.rep-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 8px 0 4px; border-bottom: 1px solid var(--grid); }
+.rep-stat-value { font-size: 18px; font-weight: 600; }
+.muted { color: var(--muted); font-weight: 400; }
+.summary h3 { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: .04em; text-transform: uppercase; color: var(--g700); margin: 16px 0 6px; }
+.sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+.sum-hero { font-size: 30px; font-weight: 600; line-height: 1.15; }
+.sum-hero.small { font-size: 24px; }
+.sum-hero span { font-size: 14px; font-weight: 400; color: var(--ink2); }
+.rep-meter { margin: 10px 0 6px; height: 10px; }
+.sum-table { font-size: 13.5px; }
+.sum-table th, .sum-table td { padding: 4px 8px; }
+.sum-table tbody th { font-weight: 400; color: var(--ink2); text-align: left; border-bottom: 1px solid var(--grid); }
+.sum-table .sum-total th, .sum-table .sum-total td { font-weight: 700; color: var(--ink); }
+#print-root { display: none; }
+
 /* ------------------------------ Coming up ---------------------------- */
 .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
 .month { border: 1px solid var(--grid); border-radius: 8px; padding: 12px 14px; min-width: 0; }
@@ -323,10 +369,38 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   .mtile-big { font-size: 34px; }
   .filters .note { margin-left: 0; }
 }
+@media (max-width: 860px) { .sum-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ------------------------------ Printing ------------------------------ */
+@page { size: letter; margin: 0.5in; }
 @media print {
-  .topbar, .filters, .list-tools, #toast { display: none !important; }
-  body { background: #fff; }
-  .card { box-shadow: none; border: 1px solid var(--line); break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff; font-size: 11pt; }
+  body.print-mode > *:not(#print-root) { display: none !important; }
+  body.print-mode #print-root { display: block; }
+  body:not(.print-mode) .topbar, body:not(.print-mode) .filters, body:not(.print-mode) .list-tools, body:not(.print-mode) .rep-picker, #toast, #tip { display: none !important; }
+  body:not(.print-mode) .card { box-shadow: none; border: 1px solid var(--line); }
+  #print-root { color: #000; }
+  .print-head { border-bottom: 2px solid var(--g800); padding-bottom: 6px; margin-bottom: 12px; }
+  .print-brand { font-family: var(--display); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 9pt; color: var(--g700); }
+  .print-head h1 { font-family: var(--display); font-weight: 600; font-size: 20pt; margin: 2px 0; color: var(--g800); }
+  .print-head p { margin: 0; font-size: 10pt; color: var(--k800); }
+  .print-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .print-conf { text-align: right; font-size: 8pt; color: var(--k800); line-height: 1.3; }
+  .print-end { margin-top: 14px; font-size: 8pt; color: var(--k600); border-top: 1px solid var(--k300); padding-top: 4px; }
+  #print-root table { font-size: 9.5pt; }
+  #print-root th, #print-root td { padding: 3px 6px; }
+  #print-root tr { break-inside: avoid; }
+  #print-root thead { display: table-header-group; }
+  #print-root .table-wrap { overflow: visible; }
+  #print-root .rep-lead + .rep-lead { break-before: page; }
+  #print-root .summary h3 { margin: 10px 0 4px; font-size: 12pt; }
+  #print-root .sum-hero { font-size: 20pt; }
+  #print-root .sum-hero.small { font-size: 16pt; }
+  #print-root .sum-grid { grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  #print-root .sum-table { font-size: 9pt; }
+  #print-root .sum-table th, #print-root .sum-table td { padding: 2px 6px; }
+  #print-root a { color: inherit; text-decoration: none; }
 }
 </style>
 </head>
@@ -349,6 +423,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       <nav class="tabs" aria-label="Pages">
         <a href="#/" data-view="dashboard">Dashboard</a>
         <a href="#/donors" data-view="donors">Donors &amp; prospects</a>
+        <a href="#/reports" data-view="reports">Reports</a>
       </nav>
       <button id="checks-link" class="checks-link" type="button" hidden></button>
       <span class="spacer"></span>
@@ -365,6 +440,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 <div id="modal" class="modal" hidden></div>
 <div id="tip" role="tooltip" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="print-root" aria-hidden="true"></div>
 
 <script>
 /* BRYC Fundraising Tracker: the numbers. Pure functions, no page code. */
@@ -650,6 +726,83 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     };
   }
 
+  /* ------------------------------ Names & ranges ----------------------- */
+
+  var ORG_RE = /corporat|foundation|church|business|company|organi[sz]ation|government|trust|school|university|college|bank|agency|ministr|club|association|fund\b/i;
+
+  /** Organizations sort by their full name; people by last name, then first. */
+  function isOrg(r) { return ORG_RE.test(text(r.cells.type)) || (!text(r.cells.last) && !text(r.cells.first) && !!text(r.cells.name)); }
+  function sortName(r) {
+    if (isOrg(r)) return r.name.toLowerCase();
+    var last = text(r.cells.last), first = text(r.cells.first);
+    return ((last || r.name) + ' ' + first).toLowerCase();
+  }
+  /** "Smith, Pat" for people; organizations as they are. */
+  function listName(r) {
+    if (isOrg(r)) return r.name;
+    var last = text(r.cells.last), first = text(r.cells.first);
+    return last && first ? last + ', ' + first : r.name;
+  }
+  function letterOf(r) {
+    var c = sortName(r).charAt(0).toUpperCase();
+    return /[A-Z]/.test(c) ? c : '#';
+  }
+  function byLastName(a, b) { return sortName(a).localeCompare(sortName(b)); }
+
+  function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+
+  /** Date ranges for reports: thisMonth, thisQuarter, lastQuarter, fytd, fy. */
+  function dateRange(kind, app, today) {
+    var fy = fiscalStart(app);
+    var start = new Date(fy.year, fy.month - 1, 1);
+    var cur = currentFiscalIndex(today, fy);
+    var clampIdx = Math.min(Math.max(cur, 0), 11);
+    function monthStart(idx) { return new Date(fy.year, fy.month - 1 + idx, 1); }
+    function monthEnd(idx) { return new Date(fy.year, fy.month + idx, 0); }
+    var q = Math.floor(clampIdx / 3);
+    switch (kind) {
+      case 'thisMonth': return { from: isoOf(new Date(today.getFullYear(), today.getMonth(), 1)), to: isoOf(new Date(today.getFullYear(), today.getMonth() + 1, 0)), label: MONTHS[today.getMonth()] + ' ' + today.getFullYear() };
+      case 'thisQuarter': return { from: isoOf(monthStart(q * 3)), to: isoOf(monthEnd(q * 3 + 2)), label: (app.fiscalYearLabel || '') + ' Q' + (q + 1) };
+      case 'lastQuarter':
+        if (q === 0) return { from: isoOf(new Date(fy.year - 1, fy.month - 1 + 9, 1)), to: isoOf(new Date(fy.year, fy.month - 1, 0)), label: 'Previous fiscal year Q4' };
+        return { from: isoOf(monthStart((q - 1) * 3)), to: isoOf(monthEnd((q - 1) * 3 + 2)), label: (app.fiscalYearLabel || '') + ' Q' + q };
+      case 'fy': return { from: isoOf(start), to: isoOf(monthEnd(11)), label: (app.fiscalYearLabel || '') + ' (full year)' };
+      default: return { from: isoOf(start), to: isoOf(today), label: (app.fiscalYearLabel || '') + ' to date' };
+    }
+  }
+
+  /** Gifts with an AF Given date inside [from, to] (ISO dates, inclusive), newest first. */
+  function receivedBetween(rows, from, to) {
+    return rows.filter(function (r) { return r.isReceived && r.givenDate && r.givenDate >= from && r.givenDate <= to; })
+      .sort(function (a, b) { return b.givenDate.localeCompare(a.givenDate) || byLastName(a, b); });
+  }
+
+  /** Each lead's donors split by stage, with totals. */
+  function portfolio(rows) {
+    var map = {};
+    rows.forEach(function (r) {
+      var lead = text(r.cells.lead) || '(no lead)';
+      (map[lead] = map[lead] || []).push(r);
+    });
+    return Object.keys(map).sort(function (a, b) {
+      if (a === '(no lead)') return 1; if (b === '(no lead)') return -1; return a.localeCompare(b);
+    }).map(function (lead) {
+      var rs = map[lead];
+      var stages = ['received', 'committed', 'asked', 'prospect', 'none'].map(function (k) {
+        var sr = rs.filter(function (r) { return r.stage === k; }).sort(byLastName);
+        return { key: k, rows: sr, amount: sum(sr, stageAmount) };
+      }).filter(function (g) { return g.rows.length; });
+      return {
+        lead: lead, rows: rs, count: rs.length, stages: stages,
+        received: sum(rs, function (r) { return r.m.afGiven; }),
+        owed: sum(rs, function (r) { return r.owed; }),
+        asked: sum(rs.filter(function (r) { return r.stage === 'asked'; }), function (r) { return r.m.afAsked; }),
+        prospect: sum(rs.filter(function (r) { return r.stage === 'prospect'; }), stageAmount),
+        pfCommitted: sum(rs, function (r) { return r.m.pfCommitted; })
+      };
+    });
+  }
+
   function groupBy(rows, key) {
     var map = {};
     rows.forEach(function (r) {
@@ -799,7 +952,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     parseMoney: parseMoney, parseMonth: parseMonth, parseDate: parseDate, DATE_KEYS: DATE_KEYS, fiscalStart: fiscalStart, fiscalIndex: fiscalIndex,
     currentFiscalIndex: currentFiscalIndex, prepare: prepare, stageAmount: stageAmount,
     openAmount: openAmount, afSummary: afSummary, pipeline: pipeline, pledges: pledges, upcoming: upcoming, quarter: quarter,
-    groupBy: groupBy, persistence: persistence, applyFilters: applyFilters, distinct: distinct, search: search,
+    groupBy: groupBy, persistence: persistence, isOrg: isOrg, sortName: sortName, listName: listName, letterOf: letterOf,
+    byLastName: byLastName, dateRange: dateRange, receivedBetween: receivedBetween, portfolio: portfolio, applyFilters: applyFilters, distinct: distinct, search: search,
     checks: checks, money: money, moneyShort: moneyShort, pct: pct, text: text
   };
   root.Calc = Calc;
@@ -817,10 +971,11 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   var state = {
     token: null, tokenExp: 0, user: null, data: null, rows: [],
     filters: { lead: 'all', type: 'all' },
-    search: '', listStage: 'all', listSort: 'name', listShown: 50,
+    search: '', listStage: 'all', listSort: 'last', listShown: 50,
     log: [], logShown: 15, logWho: 'all',
     drawerRow: null, drawerMode: null, lastFocus: null, loadedAt: 0,
-    view: 'dashboard', listLead: 'all', listType: 'all', openChecks: false
+    view: 'dashboard', listLead: 'all', listType: 'all', listGroup: 'letter', openChecks: false,
+    report: 'summary', repLead: 'all', repType: 'all', repRange: 'thisQuarter', repFrom: '', repTo: '', repNotes: false, repSort: 'month'
   };
 
   /* ============================== DOM helpers ============================== */
@@ -1025,6 +1180,11 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       afterRender();
       return;
     }
+    if (state.view === 'reports') {
+      main.appendChild(renderReportsPage(all));
+      afterRender();
+      return;
+    }
     var top = h('div', { class: 'grid-2' }, renderAnnualFundHero(all), renderPfHero(all));
     main.appendChild(top);
     main.appendChild(renderFilters(all, afRows));
@@ -1048,7 +1208,11 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     }
   }
 
-  function viewFromHash() { return /^#\/donors/.test(location.hash) ? 'donors' : 'dashboard'; }
+  function viewFromHash() {
+    if (/^#\/donors/.test(location.hash)) return 'donors';
+    if (/^#\/reports/.test(location.hash)) return 'reports';
+    return 'dashboard';
+  }
 
   function renderTopbar() {
     var d = state.data;
@@ -1401,30 +1565,45 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   /* ------------------------------ Donor list ------------------------------ */
 
+  var GROUPS_BY = [
+    ['letter', 'Group: last name A–Z'], ['stage', 'Group: stage'], ['lead', 'Group: lead'],
+    ['type', 'Group: type'], ['month', 'Group: month expected'], ['none', 'No grouping']
+  ];
+
   function renderDonorsPage(all) {
     var card = h('section', { class: 'card', 'aria-labelledby': 'list-h' });
     var body = h('div');
     var leads = C.distinct(all, ['lead']), types = C.distinct(all, ['type']);
     function sel(label, key, values, allText) {
-      var el = h('select', { 'aria-label': label, onchange: function () { state[key] = el.value; state.listShown = 50; renderListBody(body, all); } },
+      var el = h('select', { 'aria-label': label, onchange: function () { state[key] = el.value; renderListBody(body, all); } },
         h('option', { value: 'all' }, allText), values.map(function (v) { return h('option', { value: v }, v); }));
       el.value = state[key];
       return el;
     }
-    var search = h('input', { type: 'search', placeholder: 'Search names, notes, purpose\u2026', 'aria-label': 'Search donors', value: state.search,
-      oninput: function () { state.search = search.value; state.listShown = 50; renderListBody(body, all); } });
+    var search = h('input', { type: 'search', placeholder: 'Search names, notes, purpose…', 'aria-label': 'Search donors', value: state.search,
+      oninput: function () { state.search = search.value; renderListBody(body, all); } });
+    var groupSel = h('select', { 'aria-label': 'Group by', onchange: function () { state.listGroup = groupSel.value; renderListBody(body, all); } },
+      GROUPS_BY.map(function (g) { return h('option', { value: g[0] }, g[1]); }));
+    groupSel.value = state.listGroup;
     var sortSel = h('select', { 'aria-label': 'Sort', onchange: function () { state.listSort = sortSel.value; renderListBody(body, all); } },
-      h('option', { value: 'name' }, 'Sort: name'), h('option', { value: 'amount' }, 'Sort: biggest AF amount'),
+      h('option', { value: 'last' }, 'Sort: last name'), h('option', { value: 'amount' }, 'Sort: biggest AF amount'),
       h('option', { value: 'open' }, 'Sort: most still to come'), h('option', { value: 'month' }, 'Sort: month expected'),
       h('option', { value: 'row' }, 'Sort: sheet order'));
     sortSel.value = state.listSort;
     var chips = h('div', { class: 'stage-chips', role: 'group', 'aria-label': 'Stage' });
+    var notesBox = h('input', { type: 'checkbox', id: 'list-notes' });
+    notesBox.checked = state.repNotes;
+    notesBox.addEventListener('change', function () { state.repNotes = notesBox.checked; });
     add(card, [
-      h('h2', { id: 'list-h' }, 'Donors and prospects'),
-      h('p', { class: 'sub' }, 'Every row on ' + state.data.app.tab + '. Click a name to see or edit everything in that row; changes save straight to the sheet.'),
+      h('div', { class: 'title-row' },
+        h('div', null, h('h2', { id: 'list-h' }, 'Donors and prospects'),
+          h('p', { class: 'sub' }, 'Every row on ' + state.data.app.tab + '. People are listed by last name; organizations by name. Click a name to see or edit the row.')),
+        h('div', { class: 'title-actions' },
+          h('label', { class: 'check', for: 'list-notes' }, notesBox, 'Include notes when printing'),
+          h('button', { class: 'btn btn-ghost', type: 'button', onclick: function () { printDonorList(all); } }, 'Print this list'),
+          state.user && state.user.canEdit ? h('button', { class: 'btn', type: 'button', onclick: openNewDrawer }, '+ Add a prospect') : null)),
       chips,
-      h('div', { class: 'list-tools' }, search, sel('Lead', 'listLead', leads, 'All leads'), sel('Type', 'listType', types, 'All types'), sortSel,
-        state.user && state.user.canEdit ? h('button', { class: 'btn', type: 'button', onclick: openNewDrawer }, '+ Add a prospect') : null),
+      h('div', { class: 'list-tools' }, search, sel('Lead', 'listLead', leads, 'All leads'), sel('Type', 'listType', types, 'All types'), groupSel, sortSel),
       body]);
     renderStageChips(chips, body, all);
     renderListBody(body, all);
@@ -1438,48 +1617,383 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     })).concat([['pf', 'Persistence Fund', all.filter(function (r) { return r.hasPf; }).length]]);
     options.forEach(function (o) {
       box.appendChild(h('button', { class: 'stage-chip', type: 'button', 'aria-pressed': state.listStage === o[0] ? 'true' : 'false',
-        onclick: function () { state.listStage = o[0]; state.listShown = 50; renderStageChips(box, body, all); renderListBody(body, all); } },
+        onclick: function () { state.listStage = o[0]; renderStageChips(box, body, all); renderListBody(body, all); } },
         o[1], ' ', h('span', { class: 'n' }, String(o[2]))));
     });
   }
 
-  function renderListBody(body, all) {
-    clear(body);
+  /** The rows the donor page is showing right now, sorted. */
+  function listedRows(all) {
     var rows = C.search(all, state.search);
     if (state.listStage === 'pf') rows = rows.filter(function (r) { return r.hasPf; });
     else if (state.listStage !== 'all') rows = rows.filter(function (r) { return r.stage === state.listStage; });
     rows = C.applyFilters(rows, { lead: state.listLead, type: state.listType }, false).slice();
+    var monthKey = function (r) { return r.fiscalIdx === null ? 99 : r.fiscalIdx + (r.inFy ? 0 : 50); };
     var sorts = {
-      name: function (a, b) { return a.name.localeCompare(b.name); },
-      amount: function (a, b) { return C.stageAmount(b) - C.stageAmount(a) || a.name.localeCompare(b.name); },
-      open: function (a, b) { return C.openAmount(b) - C.openAmount(a) || a.name.localeCompare(b.name); },
-      month: function (a, b) { return (a.fiscalIdx === null ? 99 : a.fiscalIdx + (a.inFy ? 0 : 50)) - (b.fiscalIdx === null ? 99 : b.fiscalIdx + (b.inFy ? 0 : 50)) || a.name.localeCompare(b.name); },
+      last: C.byLastName,
+      amount: function (a, b) { return C.stageAmount(b) - C.stageAmount(a) || C.byLastName(a, b); },
+      open: function (a, b) { return C.openAmount(b) - C.openAmount(a) || C.byLastName(a, b); },
+      month: function (a, b) { return monthKey(a) - monthKey(b) || C.byLastName(a, b); },
       row: function (a, b) { return a.row - b.row; }
     };
-    rows.sort(sorts[state.listSort] || sorts.name);
-    var visible = rows.slice(0, state.listShown);
+    return rows.sort(sorts[state.listSort] || sorts.last);
+  }
+
+  /** Splits rows into labelled groups for the current "Group by" choice, in a sensible order. */
+  function groupRows(rows, by) {
+    if (by === 'none') return [{ key: 'all', label: '', rows: rows }];
+    var keyOf, labelOf = function (k) { return k; }, order;
+    if (by === 'letter') { keyOf = C.letterOf; order = function (a, b) { return a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b); }; }
+    else if (by === 'stage') {
+      var ord = ['committed', 'asked', 'prospect', 'received', 'none'];
+      keyOf = function (r) { return r.stage; }; labelOf = function (k) { return k === 'none' ? 'No AF amounts' : C.STAGE_LABEL[k]; };
+      order = function (a, b) { return ord.indexOf(a) - ord.indexOf(b); };
+    } else if (by === 'month') {
+      var fy = C.fiscalStart(state.data.app);
+      keyOf = function (r) { return r.month.month ? (r.inFy ? 'm' + (r.fiscalIdx < 10 ? '0' : '') + r.fiscalIdx : 'x') : 'z'; };
+      labelOf = function (k) { return k === 'x' ? 'Another fiscal year' : k === 'z' ? 'No month set' : C.MONTHS[(fy.month - 1 + Number(k.slice(1))) % 12]; };
+      order = function (a, b) { return a.localeCompare(b); };
+    } else {
+      var field = by === 'lead' ? 'lead' : 'type';
+      keyOf = function (r) { return C.text(r.cells[field]) || '(blank)'; };
+      order = function (a, b) { return a === '(blank)' ? 1 : b === '(blank)' ? -1 : a.localeCompare(b); };
+    }
+    var map = {};
+    rows.forEach(function (r) { var k = keyOf(r); (map[k] = map[k] || []).push(r); });
+    return Object.keys(map).sort(order).map(function (k) { return { key: k, label: labelOf(k), rows: map[k] }; });
+  }
+
+  function renderListBody(body, all) {
+    clear(body);
+    var rows = listedRows(all);
+    var groups = groupRows(rows, state.listGroup);
     var total = rows.reduce(function (t, r) { return t + C.stageAmount(r); }, 0);
-    var tbody = h('tbody', null, visible.map(function (r) {
-      return h('tr', null,
-        h('td', null, nameBtn(r)),
-        h('td', null, C.text(r.cells.type)),
-        h('td', null, C.text(r.cells.lead)),
-        h('td', null, cellText(r, 'month')),
-        h('td', null, h('span', { class: 'chip ' + r.stage }, C.STAGE_LABEL[r.stage])),
-        h('td', { class: 'n' }, C.stageAmount(r) ? money(C.stageAmount(r)) : ''),
-        h('td', null, fmtDate(r.committedDate)),
-        h('td', null, fmtDate(r.givenDate)),
-        h('td', { class: 'n' }, r.m.pfCommitted ? money(r.m.pfCommitted) : (r.m.pfAsk ? money(r.m.pfAsk) + ' ask' : '')));
-    }));
+    var byLast = state.listGroup === 'letter' || state.listSort === 'last';
+    var cols = 9;
+    var table = h('table', { class: 'donor-table' },
+      h('thead', null, h('tr', null, ['Name', 'Type', 'Lead', 'Month expected', 'Stage'].map(function (t) { return h('th', { scope: 'col' }, t); }),
+        h('th', { class: 'n', scope: 'col', title: 'Received or committed amount; otherwise the ask, then the conservative estimate' }, 'AF amount'),
+        h('th', { scope: 'col' }, 'Committed'), h('th', { scope: 'col' }, 'Received'), h('th', { class: 'n', scope: 'col' }, 'PF'))));
+    groups.forEach(function (g) {
+      var tb = h('tbody', null);
+      if (g.label) {
+        var sumG = g.rows.reduce(function (t, r) { return t + C.stageAmount(r); }, 0);
+        tb.appendChild(h('tr', { class: 'group-row', id: 'grp-' + g.key },
+          h('th', { colspan: String(cols), scope: 'rowgroup' }, h('span', { class: 'group-label' }, g.label),
+            h('span', { class: 'group-meta' }, plural(g.rows.length, 'row') + ' · ' + money(sumG)))));
+      }
+      g.rows.forEach(function (r) {
+        tb.appendChild(h('tr', null,
+          h('td', null, h('button', { class: 'linkish', type: 'button', onclick: function () { openDrawer(r.row); } }, byLast ? C.listName(r) : r.name)),
+          h('td', null, C.text(r.cells.type)),
+          h('td', null, C.text(r.cells.lead)),
+          h('td', null, cellText(r, 'month')),
+          h('td', null, h('span', { class: 'chip ' + r.stage }, C.STAGE_LABEL[r.stage])),
+          h('td', { class: 'n' }, C.stageAmount(r) ? money(C.stageAmount(r)) : ''),
+          h('td', null, fmtDate(r.committedDate)),
+          h('td', null, fmtDate(r.givenDate)),
+          h('td', { class: 'n' }, r.m.pfCommitted ? money(r.m.pfCommitted) : (r.m.pfAsk ? money(r.m.pfAsk) + ' ask' : ''))));
+      });
+      table.appendChild(tb);
+    });
+    var jump = null;
+    if (state.listGroup === 'letter' && rows.length) {
+      var have = {};
+      groups.forEach(function (g) { have[g.key] = true; });
+      jump = h('nav', { class: 'az', 'aria-label': 'Jump to letter' }, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(function (L) {
+        return have[L]
+          ? h('button', { type: 'button', onclick: function () { var t = document.getElementById('grp-' + L); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, L)
+          : h('span', { 'aria-hidden': 'true' }, L);
+      }));
+    }
     add(body, [
-      h('p', { class: 'stat-note', 'aria-live': 'polite' }, 'Showing ' + visible.length + ' of ' + plural(rows.length, 'row') + ' \u00b7 AF amount ' + money(total)),
-      h('div', { class: 'table-wrap' }, h('table', { class: 'donor-table' },
-        h('thead', null, h('tr', null, ['Name', 'Type', 'Lead', 'Month expected', 'Stage'].map(function (t) { return h('th', null, t); }),
-          h('th', { class: 'n', title: 'Received or committed amount; otherwise the ask, then the conservative estimate' }, 'AF amount'),
-          h('th', null, 'Committed'), h('th', null, 'Received'), h('th', { class: 'n' }, 'PF'))),
-        tbody)),
-      rows.length > visible.length ? h('button', { class: 'btn btn-ghost show-more', type: 'button', onclick: function () { state.listShown = rows.length; renderListBody(body, all); } }, 'Show all ' + rows.length) : null,
-      !rows.length ? h('p', { class: 'empty' }, 'No rows match. Try clearing the search or filters.') : null]);
+      jump,
+      h('p', { class: 'stat-note', 'aria-live': 'polite' }, 'Showing ' + plural(rows.length, 'row') + (rows.length !== all.length ? ' of ' + all.length : '') + ' · AF amount ' + money(total)),
+      rows.length ? h('div', { class: 'table-wrap' }, table) : h('p', { class: 'empty' }, 'No rows match. Try clearing the search or filters.')]);
+  }
+
+  function printDonorList(all) {
+    var rows = listedRows(all);
+    var groups = groupRows(rows, state.listGroup);
+    var bits = [];
+    if (state.listStage !== 'all') bits.push(state.listStage === 'pf' ? 'Persistence Fund' : C.STAGE_LABEL[state.listStage]);
+    if (state.listLead !== 'all') bits.push('Lead: ' + state.listLead);
+    if (state.listType !== 'all') bits.push('Type: ' + state.listType);
+    if (state.search) bits.push('Search: “' + state.search + '”');
+    var byLast = state.listGroup === 'letter' || state.listSort === 'last';
+    var content = h('div', null,
+      groups.map(function (g) {
+        return h('div', { class: 'rep-group' }, g.label ? h('h3', null, g.label, ' ', h('span', { class: 'muted' }, '(' + g.rows.length + ')')) : null,
+          repTable([
+            ['Name', function (r) { return byLast ? C.listName(r) : r.name; }],
+            ['Type', function (r) { return C.text(r.cells.type); }],
+            ['Lead', function (r) { return C.text(r.cells.lead); }],
+            ['Month', function (r) { return cellText(r, 'month'); }],
+            ['Stage', function (r) { return C.STAGE_LABEL[r.stage]; }],
+            ['AF amount', function (r) { return C.stageAmount(r) ? money(C.stageAmount(r)) : ''; }, 'n'],
+            ['Committed', function (r) { return fmtDate(r.committedDate); }],
+            ['Received', function (r) { return fmtDate(r.givenDate); }],
+            ['PF', function (r) { return r.m.pfCommitted ? money(r.m.pfCommitted) : (r.m.pfAsk ? money(r.m.pfAsk) + ' ask' : ''); }, 'n']
+          ], g.rows, { notes: state.repNotes }));
+      }));
+    printReport('Donors and prospects', (bits.length ? bits.join(' · ') + ' · ' : '') + plural(rows.length, 'row'), content);
+  }
+
+  /* ------------------------------ Reports --------------------------------- */
+
+  var REPORTS = [
+    { key: 'summary', label: 'Leadership summary', blurb: 'One page: goals, totals, this quarter and what’s coming up.' },
+    { key: 'pledges', label: 'Pledges not in yet', blurb: 'Who has committed but hasn’t paid yet.' },
+    { key: 'gifts', label: 'Gifts received', blurb: 'Every gift that came in during a date range.' },
+    { key: 'portfolio', label: 'Portfolio by lead', blurb: 'Each lead’s donors by stage, with totals.' }
+  ];
+
+  function renderReportsPage(all) {
+    var page = h('div');
+    var picker = h('div', { class: 'rep-picker', role: 'tablist', 'aria-label': 'Reports' }, REPORTS.map(function (r) {
+      return h('button', { class: 'rep-pick', type: 'button', role: 'tab', 'aria-selected': state.report === r.key ? 'true' : 'false',
+        onclick: function () { state.report = r.key; render(); } }, h('strong', null, r.label), h('span', null, r.blurb));
+    }));
+    var built = buildReport(all);
+    var notesBox = null;
+    if (built.notes) {
+      notesBox = h('input', { type: 'checkbox', id: 'rep-notes' });
+      notesBox.checked = state.repNotes;
+      notesBox.addEventListener('change', function () { state.repNotes = notesBox.checked; render(); });
+    }
+    var controls = h('div', { class: 'filters rep-controls' }, built.controls || [],
+      notesBox ? h('label', { class: 'check', for: 'rep-notes' }, notesBox, 'Include General and PF notes') : null,
+      h('span', { class: 'spacer' }),
+      h('button', { class: 'btn', type: 'button', id: 'print-btn', onclick: function () { printReport(built.title, built.subtitle, built.content.cloneNode(true)); } }, 'Print'));
+    add(page, [
+      picker, controls,
+      h('section', { class: 'card report-card', 'aria-labelledby': 'rep-title' },
+        h('div', { class: 'rep-head' }, h('h2', { id: 'rep-title' }, built.title), h('p', { class: 'sub' }, built.subtitle)),
+        built.content)]);
+    return page;
+  }
+
+  function repSelect(label, key, options, onChange) {
+    var el = h('select', { 'aria-label': label, onchange: function () { state[key] = el.value; if (onChange) onChange(); render(); } },
+      options.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+    el.value = state[key];
+    return h('label', null, label, el);
+  }
+
+  function leadTypeControls(all) {
+    var leads = C.distinct(all, ['lead']), types = C.distinct(all, ['type']);
+    return [
+      repSelect('Lead', 'repLead', [['all', 'Everyone']].concat(leads.map(function (v) { return [v, v]; }))),
+      repSelect('Type', 'repType', [['all', 'All types']].concat(types.map(function (v) { return [v, v]; })))
+    ];
+  }
+
+  function filterLine() {
+    var bits = [];
+    if (state.repLead !== 'all') bits.push('Lead: ' + state.repLead);
+    if (state.repType !== 'all') bits.push('Type: ' + state.repType);
+    return bits.length ? bits.join(' · ') + ' · ' : '';
+  }
+
+  /** A simple, printable table. cols: [header, fn(row) -> text, 'n' for numbers]. */
+  function repTable(cols, rows, opts) {
+    opts = opts || {};
+    var showNotes = opts.notes && rows.some(function (r) { return C.text(r.cells.notes) || C.text(r.cells.pfNotes); });
+    var t = h('table', { class: 'rep-table' },
+      h('thead', null, h('tr', null, cols.map(function (c) { return h('th', { class: c[2] || null, scope: 'col' }, c[0]); }))),
+      h('tbody', null, rows.map(function (r) {
+        var tr = [h('tr', { class: showNotes ? 'has-notes' : null }, cols.map(function (c) { return h('td', { class: c[2] || null }, c[1](r)); }))];
+        if (showNotes) {
+          var n = [C.text(r.cells.notes), C.text(r.cells.pfNotes) ? 'PF: ' + C.text(r.cells.pfNotes) : ''].filter(String).join('  ·  ');
+          tr.push(h('tr', { class: 'note-row' }, h('td', { colspan: String(cols.length) }, n || '—')));
+        }
+        return tr;
+      })),
+      opts.total ? h('tfoot', null, h('tr', null, cols.map(function (c, i) { return h('td', { class: c[2] || null }, opts.total[i] || ''); }))) : null);
+    return h('div', { class: 'table-wrap' }, t);
+  }
+
+  function buildReport(all) {
+    var today = new Date();
+    var asOf = 'As of ' + today.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+    var app = state.data.app;
+    if (state.report === 'pledges') {
+      var rows = C.applyFilters(all, { lead: state.repLead, type: state.repType }, false).filter(function (r) { return r.owed > 0; });
+      var fy = C.fiscalStart(app), cur = C.currentFiscalIndex(today, fy);
+      var monthKey = function (r) { return r.fiscalIdx === null ? 99 : r.fiscalIdx + (r.inFy ? 0 : 50); };
+      var sorters = { month: function (a, b) { return monthKey(a) - monthKey(b) || b.owed - a.owed; }, amount: function (a, b) { return b.owed - a.owed || C.byLastName(a, b); }, name: C.byLastName };
+      rows.sort(sorters[state.repSort] || sorters.month);
+      var late = rows.filter(function (r) { return r.inFy && r.fiscalIdx !== null && r.fiscalIdx < cur; });
+      var total = rows.reduce(function (t, r) { return t + r.owed; }, 0);
+      return {
+        title: 'Pledges not in yet', notes: true,
+        subtitle: filterLine() + plural(rows.length, 'pledge') + ' · ' + money(total) + ' still owed · ' + asOf,
+        controls: leadTypeControls(all).concat([repSelect('Sort', 'repSort', [['month', 'Month expected'], ['amount', 'Biggest first'], ['name', 'Last name']])]),
+        content: h('div', null,
+          late.length ? h('p', { class: 'rep-flag' }, h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '!'), plural(late.length, 'pledge') + ' (' + money(late.reduce(function (t, r) { return t + r.owed; }, 0)) + ') expected in an earlier month: marked “past due”.') : null,
+          rows.length ? repTable([
+            ['Donor', function (r) { return C.listName(r); }],
+            ['Lead', function (r) { return C.text(r.cells.lead); }],
+            ['Committed', function (r) { return fmtDate(r.committedDate); }],
+            ['Expected', function (r) { return cellText(r, 'month') + (late.indexOf(r) !== -1 ? ' (past due)' : ''); }],
+            ['Multi-year', function (r) { return [C.text(r.cells.multiStatus), C.text(r.cells.multiDates)].filter(String).join(' · '); }],
+            ['Amount', function (r) { return money(r.owed); }, 'n']
+          ], rows, { notes: state.repNotes, total: ['Total', '', '', '', '', money(total)] }) : h('p', { class: 'empty' }, 'No pledges waiting. Everything committed has come in.'))
+      };
+    }
+    if (state.report === 'gifts') {
+      var range = state.repRange === 'custom'
+        ? { from: state.repFrom || C.dateRange('fytd', app, today).from, to: state.repTo || C.dateRange('fytd', app, today).to, label: 'Custom range' }
+        : C.dateRange(state.repRange, app, today);
+      var gifts = C.receivedBetween(C.applyFilters(all, { lead: state.repLead, type: state.repType }, false), range.from, range.to);
+      var gTotal = gifts.reduce(function (t, r) { return t + r.m.afGiven; }, 0);
+      var controls = [repSelect('Range', 'repRange', [['thisMonth', 'This month'], ['thisQuarter', 'This quarter'], ['lastQuarter', 'Last quarter'], ['fytd', 'Fiscal year to date'], ['custom', 'Custom dates']])];
+      if (state.repRange === 'custom') {
+        var from = h('input', { type: 'date', 'aria-label': 'From', value: range.from, onchange: function () { state.repFrom = from.value; render(); } });
+        var to = h('input', { type: 'date', 'aria-label': 'To', value: range.to, onchange: function () { state.repTo = to.value; render(); } });
+        controls.push(h('label', null, 'From', from), h('label', null, 'To', to));
+      }
+      return {
+        title: 'Gifts received', notes: true,
+        subtitle: range.label + ' (' + fmtDate(range.from) + ' – ' + fmtDate(range.to) + ') · ' + filterLine() + plural(gifts.length, 'gift') + ' · ' + money(gTotal),
+        controls: controls.concat(leadTypeControls(all)),
+        content: gifts.length ? repTable([
+          ['Received', function (r) { return fmtDate(r.givenDate); }],
+          ['Donor', function (r) { return C.listName(r); }],
+          ['Acknowledge as', function (r) { return C.text(r.cells.ackFormal); }],
+          ['Type', function (r) { return C.text(r.cells.type); }],
+          ['Lead', function (r) { return C.text(r.cells.lead); }],
+          ['Purpose', function (r) { return C.text(r.cells.afPurpose); }],
+          ['Amount', function (r) { return money(r.m.afGiven); }, 'n']
+        ], gifts, { notes: state.repNotes, total: ['Total', '', '', '', '', '', money(gTotal)] }) : h('p', { class: 'empty' }, 'No gifts with an AF Given date in this range.')
+      };
+    }
+    if (state.report === 'portfolio') {
+      var base = C.applyFilters(all, { lead: 'all', type: state.repType }, false);
+      var ports = C.portfolio(base).filter(function (p) { return state.repLead === 'all' || p.lead === state.repLead; });
+      var content = h('div', null, ports.map(function (p) {
+        return h('div', { class: 'rep-lead' },
+          h('h3', null, p.lead, ' ', h('span', { class: 'muted' }, '(' + plural(p.count, 'donor') + ')')),
+          h('div', { class: 'rep-stats' },
+            repStat('Received', money(p.received)), repStat('Still owed', money(p.owed)),
+            repStat('Open asks', money(p.asked)), repStat('Prospect estimates', money(p.prospect)), repStat('PF committed', money(p.pfCommitted))),
+          p.stages.map(function (g) {
+            return h('div', { class: 'rep-group' },
+              h('h4', null, g.key === 'none' ? 'No AF amounts' : C.STAGE_LABEL[g.key], ' ', h('span', { class: 'muted' }, '(' + g.rows.length + ', ' + money(g.amount) + ')')),
+              repTable([
+                ['Donor', function (r) { return C.listName(r); }],
+                ['Type', function (r) { return C.text(r.cells.type); }],
+                ['Expected', function (r) { return cellText(r, 'month'); }],
+                ['Dates', function (r) { return [r.committedDate ? 'Committed ' + fmtDate(r.committedDate) : '', r.givenDate ? 'Received ' + fmtDate(r.givenDate) : ''].filter(String).join(' · '); }],
+                ['PF', function (r) { return r.m.pfCommitted ? money(r.m.pfCommitted) : (r.m.pfAsk ? money(r.m.pfAsk) + ' ask' : ''); }, 'n'],
+                ['AF amount', function (r) { return C.stageAmount(r) ? money(C.stageAmount(r)) : ''; }, 'n']
+              ], g.rows, { notes: state.repNotes }));
+          }));
+      }));
+      return {
+        title: 'Portfolio by lead', notes: true,
+        subtitle: (state.repLead === 'all' ? plural(ports.length, 'lead') : state.repLead) + (state.repType !== 'all' ? ' · Type: ' + state.repType : '') + ' · ' + asOf + ' · each lead starts a new printed page',
+        controls: leadTypeControls(all),
+        content: ports.length ? content : h('p', { class: 'empty' }, 'No donors for this filter.')
+      };
+    }
+    return { title: app.fiscalYearLabel + ' Fundraising: leadership summary', subtitle: 'Whole team · ' + asOf, controls: [h('span', { class: 'note' }, 'Always the whole team, so it matches the goals.')], content: summaryContent(all, today) };
+  }
+
+  function repStat(label, value) {
+    return h('div', { class: 'rep-stat' }, h('div', { class: 'stat-label' }, label), h('div', { class: 'rep-stat-value' }, value));
+  }
+
+  function summaryContent(all, today) {
+    var d = state.data, g = d.goals || {}, app = d.app;
+    var s = C.afSummary(all), pf = C.persistence(all), q = C.quarter(all, app, today);
+    var u = C.upcoming(all, app, today, app.upcomingMonthsAhead);
+    var k1 = C.parseMoney(g.afConservative), l1 = C.parseMoney(g.afOptimistic);
+    var goal = g.afFixed, pfGoal = g.pfFixed;
+    var scale = Math.max(goal || 0, s.received + s.owed, 1);
+    var meter = h('div', { class: 'meter rep-meter' }, h('div', { class: 'meter-fill' },
+      s.received > 0 ? h('span', { class: 'meter-seg received', style: { width: (s.received / scale * 100) + '%' } }) : null,
+      s.owed > 0 ? h('span', { class: 'meter-seg owed', style: { width: (s.owed / scale * 100) + '%' } }) : null));
+    var months = u.groups.filter(function (x) { return !x.folded && !(x.key === 'earlier' && !x.rows.length); });
+    var pipe = C.pipeline(all);
+    var types = C.groupBy(all, 'type');
+    var line = function (label, value, note) { return h('tr', null, h('th', { scope: 'row' }, label), h('td', { class: 'n' }, value), h('td', { class: 'muted' }, note || '')); };
+    return h('div', { class: 'summary' },
+      h('div', { class: 'sum-grid' },
+        h('div', null,
+          h('h3', null, 'Annual Fund'),
+          h('div', { class: 'sum-hero' }, money(s.received), h('span', null, goal ? ' received of ' + money(goal) + ' (' + C.pct(s.received, goal) + ')' : ' received')),
+          meter,
+          h('table', { class: 'sum-table' }, h('tbody', null,
+            line('Committed', money(s.committed), 'includes received'),
+            line('Still owed on pledges', money(s.owed), plural(s.owedRows.length, 'pledge')),
+            line('Received + pledged', money(s.received + s.owed), goal ? C.pct(s.received + s.owed, goal) + ' of goal' : ''),
+            line('Open asks', money(s.openAsks), plural(s.openAskRows.length, 'ask')),
+            k1.ok && !k1.blank ? line('Conservative forecast', money(k1.value), g.conservativeCell) : null,
+            l1.ok && !l1.blank ? line('Optimistic forecast', money(l1.value), g.optimisticCell) : null))),
+        h('div', null,
+          h('h3', null, 'Persistence Fund'),
+          h('div', { class: 'sum-hero small' }, money(pf.committed), h('span', null, pfGoal ? ' pledged of ' + money(pfGoal) + ' (' + C.pct(pf.committed, pfGoal) + ')' : ' pledged')),
+          h('table', { class: 'sum-table' }, h('tbody', null,
+            line('Asked', money(pf.ask), plural(pf.askRows.length, 'ask')),
+            line('Donors with PF activity', String(pf.rows.length), ''))),
+          q ? [h('h3', null, 'This quarter: ' + q.label + ' (' + q.range + ')'),
+            h('table', { class: 'sum-table' }, h('tbody', null,
+              line('In so far', money(q.received), 'by AF Given date'),
+              line('Committed, not in yet', money(q.parts.committed.amount), ''),
+              line('Asked', money(q.parts.asked.amount), ''),
+              line('Prospect estimate', money(q.parts.prospect.amount), ''),
+              h('tr', { class: 'sum-total' }, h('th', { scope: 'row' }, 'Quarter total'), h('td', { class: 'n' }, money(q.total)), h('td', null, ''))))] : null)),
+      h('div', { class: 'sum-grid' },
+        h('div', null,
+          h('h3', null, 'Coming up'),
+          h('table', { class: 'sum-table' },
+            h('thead', null, h('tr', null, h('th', null, 'Month'), h('th', { class: 'n' }, 'Committed'), h('th', { class: 'n' }, 'Asked'), h('th', { class: 'n' }, 'Prospects'), h('th', { class: 'n' }, 'Total'))),
+            h('tbody', null, months.map(function (m) {
+              return h('tr', null, h('th', { scope: 'row' }, m.label.replace('This month: ', '')), h('td', { class: 'n' }, money(m.parts.committed.amount)), h('td', { class: 'n' }, money(m.parts.asked.amount)), h('td', { class: 'n' }, money(m.parts.prospect.amount)), h('td', { class: 'n' }, h('strong', null, money(m.amount))));
+            })))),
+        h('div', null,
+          h('h3', null, 'Pipeline'),
+          h('table', { class: 'sum-table' },
+            h('thead', null, h('tr', null, h('th', null, 'Stage'), h('th', { class: 'n' }, 'Donors'), h('th', { class: 'n' }, 'Amount'))),
+            h('tbody', null, pipe.stages.map(function (st) {
+              return h('tr', null, h('th', { scope: 'row' }, st.label), h('td', { class: 'n' }, String(st.count)), h('td', { class: 'n' }, money(st.amount)));
+            }))))),
+      h('h3', null, 'By type'),
+      h('table', { class: 'sum-table' },
+        h('thead', null, h('tr', null, h('th', null, 'Type'), h('th', { class: 'n' }, 'Donors'), h('th', { class: 'n' }, 'Received'), h('th', { class: 'n' }, 'Still owed'), h('th', { class: 'n' }, 'Open asks'), h('th', { class: 'n' }, 'Conservative'))),
+        h('tbody', null, types.map(function (t) {
+          var owed = t.rows.reduce(function (x, r) { return x + r.owed; }, 0);
+          var asks = t.rows.filter(function (r) { return r.stage === 'asked'; }).reduce(function (x, r) { return x + r.m.afAsked; }, 0);
+          return h('tr', null, h('th', { scope: 'row' }, t.label), h('td', { class: 'n' }, String(t.count)), h('td', { class: 'n' }, money(t.received)), h('td', { class: 'n' }, money(owed)), h('td', { class: 'n' }, money(asks)), h('td', { class: 'n' }, money(t.conservative)));
+        }))));
+  }
+
+  /* ------------------------------ Printing -------------------------------- */
+
+  function printReport(title, subtitle, content) {
+    var root = clear($('#print-root'));
+    var who = state.user ? state.user.email : '';
+    var when = new Date().toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    add(root, [
+      h('header', { class: 'print-head' },
+        h('div', { class: 'print-top' },
+          h('div', { class: 'print-brand' }, 'BRYC · ' + state.data.app.fiscalYearLabel + ' Fundraising'),
+          h('div', { class: 'print-conf' }, h('strong', null, 'Confidential · BRYC internal'), h('br'), 'Printed ' + when + (who ? ' by ' + who : ''))),
+        h('h1', null, title),
+        subtitle ? h('p', null, subtitle) : null),
+      content,
+      h('p', { class: 'print-end' }, 'Confidential · BRYC internal. Please don’t share outside the leadership team.')]);
+    var oldTitle = document.title;
+    document.title = title + ' - ' + new Date().toISOString().slice(0, 10);
+    document.body.classList.add('print-mode');
+    var done = function () {
+      document.body.classList.remove('print-mode');
+      document.title = oldTitle;
+      window.removeEventListener('afterprint', done);
+    };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { window.print(); }, 50);
   }
 
   /* ------------------------------ Recent changes -------------------------- */
