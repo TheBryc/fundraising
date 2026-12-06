@@ -155,6 +155,57 @@ main.refreshing { opacity: .55; pointer-events: none; }
 .bar-val { font-weight: 600; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .footnote { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
 
+/* ------------------------------ Page tabs ---------------------------- */
+.tabs { display: flex; gap: 4px; }
+.tabs a { color: var(--k300); text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 12px; border-radius: 8px; }
+.tabs a:hover { color: var(--k0); background: rgba(255, 255, 255, .08); }
+.tabs a[aria-current="page"] { color: var(--k0); background: rgba(255, 255, 255, .12); box-shadow: inset 0 -2px 0 var(--g300); }
+
+/* ------------------------------ Coming up: month tiles ---------------- */
+:root { --sure-committed: #08458e; --sure-asked: #0c6ad9; --sure-prospect: #86b7f9; }
+.mtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.mtile { border: 1px solid var(--grid); border-radius: 10px; padding: 14px 16px 10px; min-width: 0; }
+.mtile.flag { background: var(--b100); border-color: var(--b100); }
+.mtile-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mtile-head h3 { margin: 0; font-size: 14.5px; color: var(--ink); }
+.mtile-count { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.mtile-big { font-size: 40px; font-weight: 600; line-height: 1.1; margin: 6px 0 12px; letter-spacing: -.01em; }
+.mtile-big .num { border-bottom-width: 2px; }
+.stack { height: 24px; margin-bottom: 12px; }
+.stack-fill { display: flex; gap: 2px; height: 100%; min-width: 3px; }
+.stack-seg { flex: 1 1 0; min-width: 3px; height: 100%; border: 0; padding: 0 7px; margin: 0; display: flex; align-items: center; cursor: pointer; }
+.stack-seg:last-child { border-radius: 0 4px 4px 0; }
+.stack-seg:hover, .stack-seg:focus-visible { filter: brightness(1.12); }
+.stack-seg.committed { background: var(--sure-committed); color: var(--k0); }
+.stack-seg.asked { background: var(--sure-asked); color: var(--k0); }
+.stack-seg.prospect { background: var(--sure-prospect); color: var(--k900); }
+.stack-label { font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.parts { list-style: none; margin: 0 0 6px; padding: 0; font-size: 13.5px; color: var(--ink2); }
+.parts li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.parts .amt { margin-left: auto; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.swatch.committed { background: var(--sure-committed); }
+.swatch.asked { background: var(--sure-asked); }
+.swatch.prospect { background: var(--sure-prospect); }
+.mtile-fold { margin-top: 6px; }
+.mtile.quarter { border-color: var(--g100); background: linear-gradient(180deg, rgba(211, 235, 231, .55), rgba(211, 235, 231, 0) 70%); }
+.mtile.quarter .mtile-head h3 { color: var(--g800); }
+.qsub { font-size: 13px; color: var(--ink2); margin: -6px 0 10px; }
+.qbar { display: flex; gap: 2px; height: 28px; margin-bottom: 12px; }
+.qbar .stack-seg { border-radius: 4px; }
+.qbar .stack-seg:last-child { border-radius: 4px; }
+.stack-seg.received { background: var(--received); color: var(--k0); }
+.swatch.received { background: var(--received); }
+.mtile .items li { border-top-color: var(--grid); }
+
+/* ------------------------------ Donors page --------------------------- */
+.stage-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.stage-chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink2); border-radius: 999px; padding: 5px 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.stage-chip .n { color: var(--muted); font-weight: 400; margin-left: 2px; }
+.stage-chip:hover { border-color: var(--b300); background: var(--b100); }
+.stage-chip[aria-pressed="true"] { background: var(--b600); border-color: var(--b600); color: var(--k0); }
+.stage-chip[aria-pressed="true"] .n { color: var(--b100); }
+.donor-table td:first-child { min-width: 170px; }
+
 /* ------------------------------ Coming up ---------------------------- */
 .months { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
 .month { border: 1px solid var(--grid); border-radius: 8px; padding: 12px 14px; min-width: 0; }
@@ -267,6 +318,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   .bar-row { grid-template-columns: 112px minmax(0, 1fr); gap: 8px; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .topbar .who { display: none; }
+  .tabs { order: 5; width: 100%; }
+  .tabs a { flex: 1; text-align: center; }
+  .mtile-big { font-size: 34px; }
   .filters .note { margin-left: 0; }
 }
 @media print {
@@ -292,6 +346,10 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   <header class="topbar">
     <div class="topbar-inner">
       <h1 id="topbar-title">Fundraising Tracker</h1>
+      <nav class="tabs" aria-label="Pages">
+        <a href="#/" data-view="dashboard">Dashboard</a>
+        <a href="#/donors" data-view="donors">Donors &amp; prospects</a>
+      </nav>
       <button id="checks-link" class="checks-link" type="button" hidden></button>
       <span class="spacer"></span>
       <span id="who" class="who"></span>
@@ -537,7 +595,12 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     function monthName(idx) { return MONTHS[(fy.month - 1 + idx) % 12]; }
     var groups = [];
     function group(key, label, rs, extra) {
-      var g = { key: key, label: label, rows: rs.sort(byAmount), amount: sum(rs, openAmount) };
+      var g = { key: key, label: label, rows: rs.sort(byAmount), amount: sum(rs, openAmount), parts: {} };
+      // How sure each dollar is: committed (pledged, not in yet), asked, prospect estimate.
+      ['committed', 'asked', 'prospect'].forEach(function (k) {
+        var pr = rs.filter(function (r) { return r.stage === k; });
+        g.parts[k] = { rows: pr, amount: sum(pr, openAmount), count: pr.length };
+      });
       Object.keys(extra || {}).forEach(function (k) { g[k] = extra[k]; });
       groups.push(g);
       return g;
@@ -555,6 +618,36 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     group('outside', 'Expected in another fiscal year', open.filter(function (r) { return r.month.month && !r.inFy; }), { folded: true });
     group('nomonth', 'No month set (or not readable)', open.filter(function (r) { return !r.month.month; }), { folded: true });
     return { groups: groups, currentIndex: cur, currentMonth: cur >= 0 && cur <= 11 ? monthName(cur) : null };
+  }
+
+  /** The current fiscal quarter: what's come in (by AF Given date) plus what's still expected
+      (open rows by Month Expected). Q1 is the first three months of the fiscal year. */
+  function quarter(rows, app, today) {
+    var fy = fiscalStart(app);
+    var cur = currentFiscalIndex(today, fy);
+    if (cur < 0 || cur > 11) return null;
+    var q = Math.floor(cur / 3), first = q * 3, last = first + 2;
+    var inQ = function (fi) { return fi >= first && fi <= last; };
+    var received = rows.filter(function (r) {
+      if (!r.isReceived || !r.givenDate) return false;
+      var gd = parseDate(r.givenDate);
+      return gd.iso && fiscalYearOf(gd.month, gd.year, fy) === fy.year && inQ(fiscalIndex(gd.month, fy));
+    });
+    var open = rows.filter(function (r) {
+      return (r.stage === 'prospect' || r.stage === 'asked' || r.stage === 'committed') && r.month.month && r.inFy && inQ(r.fiscalIdx);
+    });
+    var parts = { received: { rows: received, amount: sum(received, function (r) { return r.m.afGiven; }), count: received.length } };
+    ['committed', 'asked', 'prospect'].forEach(function (k) {
+      var pr = open.filter(function (r) { return r.stage === k; });
+      parts[k] = { rows: pr, amount: sum(pr, openAmount), count: pr.length };
+    });
+    var name = function (idx) { return MONTHS[(fy.month - 1 + idx) % 12].slice(0, 3); };
+    var expected = parts.committed.amount + parts.asked.amount + parts.prospect.amount;
+    return {
+      q: q + 1, label: 'Q' + (q + 1), range: name(first) + '\u2013' + name(last),
+      received: parts.received.amount, expected: expected, total: parts.received.amount + expected,
+      parts: parts, rows: received.concat(open)
+    };
   }
 
   function groupBy(rows, key) {
@@ -686,6 +779,15 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return (v < 0 ? '-$' : '$') + s;
   }
 
+  /** $950, $12.5K, $1.25M: short labels for inside bars. */
+  function moneyShort(n) {
+    var v = Math.round(Number(n) || 0), a = Math.abs(v), sign = v < 0 ? '-' : '';
+    if (a >= 1e6) return sign + '$' + trim(a / 1e6, a >= 1e7 ? 1 : 2) + 'M';
+    if (a >= 1e3) return sign + '$' + trim(a / 1e3, a >= 1e5 ? 0 : 1) + 'K';
+    return sign + '$' + a;
+  }
+  function trim(x, digits) { return Number(x.toFixed(digits)).toString(); }
+
   function pct(n, d) {
     if (!d) return '';
     var p = n / d * 100;
@@ -696,9 +798,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     MONTHS: MONTHS, STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, MONEY_KEYS: MONEY_KEYS,
     parseMoney: parseMoney, parseMonth: parseMonth, parseDate: parseDate, DATE_KEYS: DATE_KEYS, fiscalStart: fiscalStart, fiscalIndex: fiscalIndex,
     currentFiscalIndex: currentFiscalIndex, prepare: prepare, stageAmount: stageAmount,
-    openAmount: openAmount, afSummary: afSummary, pipeline: pipeline, pledges: pledges, upcoming: upcoming,
+    openAmount: openAmount, afSummary: afSummary, pipeline: pipeline, pledges: pledges, upcoming: upcoming, quarter: quarter,
     groupBy: groupBy, persistence: persistence, applyFilters: applyFilters, distinct: distinct, search: search,
-    checks: checks, money: money, pct: pct, text: text
+    checks: checks, money: money, moneyShort: moneyShort, pct: pct, text: text
   };
   root.Calc = Calc;
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;
@@ -717,7 +819,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     filters: { lead: 'all', type: 'all' },
     search: '', listStage: 'all', listSort: 'name', listShown: 50,
     log: [], logShown: 15, logWho: 'all',
-    drawerRow: null, drawerMode: null, lastFocus: null, loadedAt: 0
+    drawerRow: null, drawerMode: null, lastFocus: null, loadedAt: 0,
+    view: 'dashboard', listLead: 'all', listType: 'all', openChecks: false
   };
 
   /* ============================== DOM helpers ============================== */
@@ -917,25 +1020,44 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var afRows = C.applyFilters(all, state.filters, false);
     var pfRows = C.applyFilters(all, state.filters, true);
 
+    if (state.view === 'donors') {
+      main.appendChild(renderDonorsPage(all));
+      afterRender();
+      return;
+    }
     var top = h('div', { class: 'grid-2' }, renderAnnualFundHero(all), renderPfHero(all));
     main.appendChild(top);
     main.appendChild(renderFilters(all, afRows));
-    main.appendChild(h('div', { class: 'grid-2' }, renderPipeline(afRows), renderPledgesCard(afRows)));
     main.appendChild(renderUpcoming(afRows));
+    main.appendChild(h('div', { class: 'grid-2' }, renderPipeline(afRows), renderPledgesCard(afRows)));
     main.appendChild(renderPfDetail(pfRows));
     main.appendChild(renderBreakdowns(afRows));
-    main.appendChild(renderList(all));
     var logCard = h('section', { class: 'card', id: 'log-card', 'aria-labelledby': 'log-h' });
     main.appendChild(logCard);
     renderLogInto(logCard);
     main.appendChild(renderFooter(all));
+    afterRender();
   }
+
+  function afterRender() {
+    requestAnimationFrame(fitStackLabels);
+    if (state.openChecks && state.view === 'dashboard') {
+      state.openChecks = false;
+      var d = $('#checks');
+      if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); }
+    }
+  }
+
+  function viewFromHash() { return /^#\/donors/.test(location.hash) ? 'donors' : 'dashboard'; }
 
   function renderTopbar() {
     var d = state.data;
     $('#topbar-title').textContent = '';
     add($('#topbar-title'), [d.app.fiscalYearLabel + ' Fundraising ', h('span', null, 'Tracker')]);
     $('#who').textContent = state.user ? state.user.email + (state.user.canEdit ? '' : ' (view only)') : '';
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
+      if (a.getAttribute('data-view') === state.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     var issues = C.checks(state.rows, d);
     var link = $('#checks-link');
     link.hidden = issues.length === 0;
@@ -1107,35 +1229,101 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   /* ------------------------------ Coming up ------------------------------- */
 
+  var PARTS = [
+    { key: 'committed', label: 'Committed, not in yet', short: 'Committed' },
+    { key: 'asked',     label: 'Asked',                 short: 'Asked' },
+    { key: 'prospect',  label: 'Prospect estimate',     short: 'Prospects' }
+  ];
+
   function renderUpcoming(rows) {
     var app = state.data.app;
     var u = C.upcoming(rows, app, new Date(), app.upcomingMonthsAhead);
-    var shown = h('div', { class: 'months' });
-    var folded = [];
-    u.groups.forEach(function (g) {
-      if (g.key === 'earlier' && !g.rows.length) return;
-      if (g.folded) { folded.push(g); return; }
-      shown.appendChild(monthBlock(g));
-    });
-    var foldEls = folded.filter(function (g) { return g.rows.length; }).map(function (g) {
+    var tiles = u.groups.filter(function (g) { return !g.folded && !(g.key === 'earlier' && !g.rows.length); });
+    var max = Math.max.apply(null, tiles.map(function (g) { return g.amount; }).concat([1]));
+    var folds = u.groups.filter(function (g) { return g.folded && g.rows.length; }).map(function (g) {
       return h('details', { class: 'fold' },
         h('summary', null, g.label, ' ', h('span', { class: 'count' }, '(' + plural(g.rows.length, 'donor') + ', ' + money(g.amount) + ')')),
         h('div', { class: 'fold-body' }, itemList(g.rows)));
     });
+    var q = C.quarter(rows, app, new Date());
     return h('section', { class: 'card', 'aria-labelledby': 'up-h' },
-      h('h2', { id: 'up-h' }, 'Coming up: asks and next steps'),
-      h('p', { class: 'sub' }, 'Open Annual Fund asks and pledges by Month Expected (the fiscal year starts in July). Amounts are what’s still to come in. Next steps come from General Notes.'),
-      shown, foldEls);
+      h('h2', { id: 'up-h' }, 'Coming up'),
+      h('p', { class: 'sub' }, 'What\u2019s expected to come in, by Month Expected (fiscal year starts in July). Month bars share one scale so months compare; darker blue is more certain. The quarter adds what has already come in.'),
+      h('div', { class: 'mtiles' }, tiles.map(function (g) { return monthTile(g, max); }), q ? quarterTile(q) : null),
+      folds,
+      h('p', { class: 'footnote' }, h('a', { href: '#/donors' }, 'See every donor and prospect \u2192')));
   }
 
-  function monthBlock(g) {
-    return h('div', { class: 'month' + (g.flag ? ' flag' : '') },
-      h('div', { class: 'month-head' },
+  function monthTile(g, max) {
+    var n = g.rows.length;
+    return h('div', { class: 'mtile' + (g.flag ? ' flag' : '') },
+      h('div', { class: 'mtile-head' },
         h('h3', null, g.flag ? h('span', { class: 'flag-icon', 'aria-hidden': 'true' }, '!') : null, g.label),
-        g.rows.length ? h('span', { class: 'tot' }, numBtn(money(g.amount), g.label, g.rows, { amount: C.openAmount, amountLabel: 'Still to come' })) : null),
-      g.rows.length ? h('div', { class: 'month-count' }, plural(g.rows.length, 'donor')) : null,
-      g.rows.length ? itemList(g.rows.slice(0, 8)) : h('p', { class: 'empty' }, 'Nothing expected.'),
-      g.rows.length > 8 ? h('button', { class: 'linkish', type: 'button', onclick: function () { openList(g.label, g.rows, { amount: C.openAmount, amountLabel: 'Still to come' }); } }, 'See all ' + g.rows.length) : null);
+        h('span', { class: 'mtile-count' }, plural(n, 'donor'))),
+      h('div', { class: 'mtile-big' }, numBtn(money(g.amount), g.label, g.rows, { amount: C.openAmount, amountLabel: 'Still to come' })),
+      stackBar(g, max),
+      h('ul', { class: 'parts' }, PARTS.map(function (p) {
+        var part = g.parts[p.key];
+        return h('li', null, h('i', { class: 'swatch ' + p.key, 'aria-hidden': 'true' }), p.label,
+          h('span', { class: 'amt' }, numBtn(money(part.amount), g.label + ': ' + p.label, part.rows, { amount: C.openAmount, amountLabel: 'Still to come' })));
+      })),
+      n ? h('details', { class: 'fold mtile-fold' },
+        h('summary', null, 'Who\u2019s expected ', h('span', { class: 'count' }, '(' + n + ')')),
+        h('div', { class: 'fold-body' }, itemList(g.rows))) : h('p', { class: 'empty' }, 'Nothing expected.'));
+  }
+
+  var QPARTS = [{ key: 'received', label: 'In so far (AF Given date)' }].concat(PARTS);
+
+  function quarterTile(q) {
+    var title = state.data.app.fiscalYearLabel + ' ' + q.label + ' \u00b7 ' + q.range;
+    var allRows = q.rows;
+    var bar = h('div', { class: 'qbar', role: 'img', 'aria-label': title + ': ' + QPARTS.map(function (p) { return p.label + ' ' + money(q.parts[p.key].amount); }).join(', ') });
+    QPARTS.forEach(function (p) {
+      var part = q.parts[p.key];
+      if (!(part.amount > 0)) return;
+      bar.appendChild(h('button', {
+        class: 'stack-seg ' + p.key, type: 'button', style: { 'flex-grow': String(part.amount) },
+        'data-tip': money(part.amount) + '|' + q.label + ': ' + p.label + ' (' + plural(part.count, 'donor') + ', ' + C.pct(part.amount, q.total) + ')',
+        'aria-label': q.label + ': ' + p.label + ' ' + money(part.amount) + '. Show the list.',
+        onclick: function () { openList(q.label + ': ' + p.label, part.rows, { amount: p.key === 'received' ? function (r) { return r.m.afGiven; } : C.openAmount, amountLabel: p.key === 'received' ? 'Received' : 'Still to come' }); }
+      }, h('span', { class: 'stack-label' }, C.moneyShort(part.amount))));
+    });
+    return h('div', { class: 'mtile quarter' },
+      h('div', { class: 'mtile-head' }, h('h3', null, 'This quarter: ' + q.label + ' (' + q.range + ')'), h('span', { class: 'mtile-count' }, plural(allRows.length, 'donor'))),
+      h('div', { class: 'mtile-big' }, numBtn(money(q.total), title, allRows, { amount: function (r) { return r.isReceived ? r.m.afGiven : C.openAmount(r); }, amountLabel: 'In or expected' })),
+      h('div', { class: 'qsub' }, money(q.received) + ' in so far + ' + money(q.expected) + ' still expected'),
+      q.total > 0 ? bar : h('div', { class: 'stack' }),
+      h('ul', { class: 'parts' }, QPARTS.map(function (p) {
+        var part = q.parts[p.key];
+        return h('li', null, h('i', { class: 'swatch ' + p.key, 'aria-hidden': 'true' }), p.label,
+          h('span', { class: 'amt' }, numBtn(money(part.amount), q.label + ': ' + p.label, part.rows, { amount: p.key === 'received' ? function (r) { return r.m.afGiven; } : C.openAmount, amountLabel: p.key === 'received' ? 'Received' : 'Still to come' })));
+      })));
+  }
+
+  function stackBar(g, max) {
+    var label = PARTS.map(function (p) { return p.label + ' ' + money(g.parts[p.key].amount); }).join(', ');
+    var fill = h('div', { class: 'stack-fill', style: { width: (g.amount / max * 100) + '%' } });
+    PARTS.forEach(function (p) {
+      var part = g.parts[p.key];
+      if (!(part.amount > 0)) return;
+      fill.appendChild(h('button', {
+        class: 'stack-seg ' + p.key, type: 'button', style: { 'flex-grow': String(part.amount) },
+        'data-tip': money(part.amount) + '|' + g.label + ': ' + p.label + ' (' + plural(part.count, 'donor') + ')',
+        'aria-label': g.label + ': ' + p.label + ' ' + money(part.amount) + '. Show the list.',
+        onclick: function () { openList(g.label + ': ' + p.label, part.rows, { amount: C.openAmount, amountLabel: 'Still to come' }); }
+      }, h('span', { class: 'stack-label' }, C.moneyShort(part.amount))));
+    });
+    return h('div', { class: 'stack', role: 'img', 'aria-label': g.label + ': ' + label }, g.amount > 0 ? fill : null);
+  }
+
+  /** Show a value inside its segment only when it fits; otherwise the tooltip and list carry it. */
+  function fitStackLabels() {
+    Array.prototype.forEach.call(document.querySelectorAll('.stack-seg'), function (seg) {
+      var l = seg.querySelector('.stack-label');
+      if (!l) return;
+      l.hidden = false;
+      if (l.offsetWidth + 12 > seg.clientWidth) l.hidden = true;
+    });
   }
 
   function itemList(rows) {
@@ -1213,28 +1401,46 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   /* ------------------------------ Donor list ------------------------------ */
 
-  function renderList(all) {
+  function renderDonorsPage(all) {
     var card = h('section', { class: 'card', 'aria-labelledby': 'list-h' });
     var body = h('div');
-    var search = h('input', { type: 'search', placeholder: 'Search names, notes, purpose…', 'aria-label': 'Search donors', value: state.search,
+    var leads = C.distinct(all, ['lead']), types = C.distinct(all, ['type']);
+    function sel(label, key, values, allText) {
+      var el = h('select', { 'aria-label': label, onchange: function () { state[key] = el.value; state.listShown = 50; renderListBody(body, all); } },
+        h('option', { value: 'all' }, allText), values.map(function (v) { return h('option', { value: v }, v); }));
+      el.value = state[key];
+      return el;
+    }
+    var search = h('input', { type: 'search', placeholder: 'Search names, notes, purpose\u2026', 'aria-label': 'Search donors', value: state.search,
       oninput: function () { state.search = search.value; state.listShown = 50; renderListBody(body, all); } });
-    var stageSel = h('select', { 'aria-label': 'Stage', onchange: function () { state.listStage = stageSel.value; state.listShown = 50; renderListBody(body, all); } },
-      h('option', { value: 'all' }, 'All stages'),
-      ['prospect', 'asked', 'committed', 'received', 'none'].map(function (k) { return h('option', { value: k }, C.STAGE_LABEL[k]); }),
-      h('option', { value: 'pf' }, 'Has Persistence Fund activity'));
-    stageSel.value = state.listStage;
     var sortSel = h('select', { 'aria-label': 'Sort', onchange: function () { state.listSort = sortSel.value; renderListBody(body, all); } },
-      h('option', { value: 'name' }, 'Sort: name'), h('option', { value: 'open' }, 'Sort: most still to come'),
-      h('option', { value: 'month' }, 'Sort: month expected'), h('option', { value: 'row' }, 'Sort: sheet order'));
+      h('option', { value: 'name' }, 'Sort: name'), h('option', { value: 'amount' }, 'Sort: biggest AF amount'),
+      h('option', { value: 'open' }, 'Sort: most still to come'), h('option', { value: 'month' }, 'Sort: month expected'),
+      h('option', { value: 'row' }, 'Sort: sheet order'));
     sortSel.value = state.listSort;
+    var chips = h('div', { class: 'stage-chips', role: 'group', 'aria-label': 'Stage' });
     add(card, [
       h('h2', { id: 'list-h' }, 'Donors and prospects'),
-      h('p', { class: 'sub' }, 'Every row on ' + state.data.app.tab + '. Click a name to see or edit everything in that row.'),
-      h('div', { class: 'list-tools' }, search, stageSel, sortSel,
+      h('p', { class: 'sub' }, 'Every row on ' + state.data.app.tab + '. Click a name to see or edit everything in that row; changes save straight to the sheet.'),
+      chips,
+      h('div', { class: 'list-tools' }, search, sel('Lead', 'listLead', leads, 'All leads'), sel('Type', 'listType', types, 'All types'), sortSel,
         state.user && state.user.canEdit ? h('button', { class: 'btn', type: 'button', onclick: openNewDrawer }, '+ Add a prospect') : null),
       body]);
+    renderStageChips(chips, body, all);
     renderListBody(body, all);
     return card;
+  }
+
+  function renderStageChips(box, body, all) {
+    clear(box);
+    var options = [['all', 'All', all.length]].concat(['prospect', 'asked', 'committed', 'received', 'none'].map(function (k) {
+      return [k, k === 'none' ? 'No AF amounts' : C.STAGE_LABEL[k], all.filter(function (r) { return r.stage === k; }).length];
+    })).concat([['pf', 'Persistence Fund', all.filter(function (r) { return r.hasPf; }).length]]);
+    options.forEach(function (o) {
+      box.appendChild(h('button', { class: 'stage-chip', type: 'button', 'aria-pressed': state.listStage === o[0] ? 'true' : 'false',
+        onclick: function () { state.listStage = o[0]; state.listShown = 50; renderStageChips(box, body, all); renderListBody(body, all); } },
+        o[1], ' ', h('span', { class: 'n' }, String(o[2]))));
+    });
   }
 
   function renderListBody(body, all) {
@@ -1242,15 +1448,17 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var rows = C.search(all, state.search);
     if (state.listStage === 'pf') rows = rows.filter(function (r) { return r.hasPf; });
     else if (state.listStage !== 'all') rows = rows.filter(function (r) { return r.stage === state.listStage; });
-    rows = rows.slice();
+    rows = C.applyFilters(rows, { lead: state.listLead, type: state.listType }, false).slice();
     var sorts = {
       name: function (a, b) { return a.name.localeCompare(b.name); },
+      amount: function (a, b) { return C.stageAmount(b) - C.stageAmount(a) || a.name.localeCompare(b.name); },
       open: function (a, b) { return C.openAmount(b) - C.openAmount(a) || a.name.localeCompare(b.name); },
       month: function (a, b) { return (a.fiscalIdx === null ? 99 : a.fiscalIdx + (a.inFy ? 0 : 50)) - (b.fiscalIdx === null ? 99 : b.fiscalIdx + (b.inFy ? 0 : 50)) || a.name.localeCompare(b.name); },
       row: function (a, b) { return a.row - b.row; }
     };
     rows.sort(sorts[state.listSort] || sorts.name);
     var visible = rows.slice(0, state.listShown);
+    var total = rows.reduce(function (t, r) { return t + C.stageAmount(r); }, 0);
     var tbody = h('tbody', null, visible.map(function (r) {
       return h('tr', null,
         h('td', null, nameBtn(r)),
@@ -1258,18 +1466,20 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         h('td', null, C.text(r.cells.lead)),
         h('td', null, cellText(r, 'month')),
         h('td', null, h('span', { class: 'chip ' + r.stage }, C.STAGE_LABEL[r.stage])),
-        h('td', { class: 'n' }, r.m.afAsked ? money(r.m.afAsked) : ''),
-        h('td', { class: 'n' }, r.m.afCommitted ? money(r.m.afCommitted) : ''),
-        h('td', { class: 'n' }, r.m.afGiven ? money(r.m.afGiven) : ''),
+        h('td', { class: 'n' }, C.stageAmount(r) ? money(C.stageAmount(r)) : ''),
+        h('td', null, fmtDate(r.committedDate)),
+        h('td', null, fmtDate(r.givenDate)),
         h('td', { class: 'n' }, r.m.pfCommitted ? money(r.m.pfCommitted) : (r.m.pfAsk ? money(r.m.pfAsk) + ' ask' : '')));
     }));
     add(body, [
-      h('p', { class: 'stat-note', 'aria-live': 'polite' }, 'Showing ' + visible.length + ' of ' + plural(rows.length, 'row')),
-      h('div', { class: 'table-wrap' }, h('table', null,
-        h('thead', null, h('tr', null, ['Name', 'Type', 'Lead', 'Month', 'Stage'].map(function (t) { return h('th', null, t); }),
-          h('th', { class: 'n' }, 'AF asked'), h('th', { class: 'n' }, 'AF committed'), h('th', { class: 'n' }, 'AF received'), h('th', { class: 'n' }, 'PF'))),
+      h('p', { class: 'stat-note', 'aria-live': 'polite' }, 'Showing ' + visible.length + ' of ' + plural(rows.length, 'row') + ' \u00b7 AF amount ' + money(total)),
+      h('div', { class: 'table-wrap' }, h('table', { class: 'donor-table' },
+        h('thead', null, h('tr', null, ['Name', 'Type', 'Lead', 'Month expected', 'Stage'].map(function (t) { return h('th', null, t); }),
+          h('th', { class: 'n', title: 'Received or committed amount; otherwise the ask, then the conservative estimate' }, 'AF amount'),
+          h('th', null, 'Committed'), h('th', null, 'Received'), h('th', { class: 'n' }, 'PF'))),
         tbody)),
-      rows.length > visible.length ? h('button', { class: 'btn btn-ghost show-more', type: 'button', onclick: function () { state.listShown = rows.length; renderListBody(body, all); } }, 'Show all ' + rows.length) : null]);
+      rows.length > visible.length ? h('button', { class: 'btn btn-ghost show-more', type: 'button', onclick: function () { state.listShown = rows.length; renderListBody(body, all); } }, 'Show all ' + rows.length) : null,
+      !rows.length ? h('p', { class: 'empty' }, 'No rows match. Try clearing the search or filters.') : null]);
   }
 
   /* ------------------------------ Recent changes -------------------------- */
@@ -1665,8 +1875,17 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     $('#refresh-btn').addEventListener('click', function () { loadAll(); });
     $('#signout-btn').addEventListener('click', signOut);
     $('#checks-link').addEventListener('click', function () {
-      var d = $('#checks'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      state.openChecks = true;
+      if (state.view !== 'dashboard') location.hash = '#/'; else afterRender();
     });
+    state.view = viewFromHash();
+    window.addEventListener('hashchange', function () {
+      state.view = viewFromHash();
+      closeModal();
+      if (state.data) { render(); window.scrollTo(0, 0); }
+    });
+    var resizeTimer = null;
+    window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(fitStackLabels, 150); });
     $('#modal-scrim').addEventListener('click', function () { if (!$('#modal').hidden) closeModal(); else closeDrawer(); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
