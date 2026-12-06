@@ -314,7 +314,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   'use strict';
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var MONEY_KEYS = ['afConservative', 'afOptimistic', 'afAsked', 'afCommitted', 'afGiven', 'pfAsk', 'pfCommitted'];
+  var MONEY_KEYS = ['afConservative', 'afOptimistic', 'afAsked', 'pfAsk', 'pfCommitted'];
+  // AF Committed and AF Given hold dates. The amount is AF Conservative (same as AF Optimistic).
+  var DATE_KEYS = ['afCommitted', 'afGiven'];
 
   var STAGES = [
     { key: 'prospect',  label: 'Prospects',             amountLabel: 'conservative estimate', inStage: function (r) { return r.stage === 'prospect'; }, amountOf: function (r) { return r.m.afConservative || r.m.afOptimistic; } },
@@ -389,11 +391,29 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return text(c.name) || (text(c.first) + ' ' + text(c.last)).trim() || text(c.ackFormal) || '(no name, row ' + row + ')';
   }
 
-  function afStage(m) {
-    if (m.afGiven > 0 && m.afGiven >= m.afCommitted) return 'received';
-    if (m.afCommitted > 0) return 'committed';
-    if (m.afAsked > 0) return 'asked';
-    if (m.afConservative > 0 || m.afOptimistic > 0) return 'prospect';
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /** "2026-12-06", "12/6/2026", "12/6/26", "Dec 6, 2026" -> { iso, year, month }. Numbers are not dates. */
+  function parseDate(v) {
+    if (v === null || v === undefined || v === '') return { iso: null, blank: true, ok: true };
+    if (typeof v !== 'string') return { iso: null, ok: false };
+    var s = v.trim();
+    if (!s) return { iso: null, blank: true, ok: true };
+    var y, mo, d, m;
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))) { mo = +m[1]; d = +m[2]; y = +m[3]; if (y < 100) y += 2000; }
+    else if ((m = s.toLowerCase().match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/))) {
+      mo = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[1]) + 1; d = +m[2]; y = +m[3];
+    } else return { iso: null, ok: false };
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return { iso: null, ok: false };
+    return { iso: y + '-' + pad2(mo) + '-' + pad2(d), year: y, month: mo, ok: true };
+  }
+
+  function stageOf(r) {
+    if (r.isReceived) return 'received';
+    if (r.isCommitted) return 'committed';
+    if (r.m.afAsked > 0) return 'asked';
+    if (r.m.afConservative > 0 || r.m.afOptimistic > 0) return 'prospect';
     return 'none';
   }
 
@@ -411,14 +431,33 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       var month = parseMonth(c.month);
       var inFy = true;
       if (month.month && month.year) inFy = fiscalYearOf(month.month, month.year, fy) === fy.year;
-      return {
+
+      // A date in AF Committed = pledged; a date in AF Given = paid in full.
+      var cd = parseDate(c.afCommitted), gd = parseDate(c.afGiven);
+      var amount = m.afConservative || m.afOptimistic || m.afAsked;
+      var isReceived = !!gd.iso, isCommitted = isReceived || !!cd.iso;
+      m.afCommitted = isCommitted ? amount : 0;   // committed dollars (received ones included)
+      m.afGiven = isReceived ? amount : 0;        // received dollars
+      var flags = [];
+      if (!cd.ok) flags.push({ kind: 'date', field: 'AF Committed', value: c.afCommitted });
+      if (!gd.ok) flags.push({ kind: 'date', field: 'AF Given', value: c.afGiven });
+      if (isCommitted && !amount) flags.push({ kind: 'noamount', field: isReceived ? 'AF Given' : 'AF Committed', value: isReceived ? c.afGiven : c.afCommitted });
+      if (isCommitted && m.afConservative > 0 && m.afOptimistic > 0 && Math.abs(m.afConservative - m.afOptimistic) > 0.5) {
+        flags.push({ kind: 'mismatch', field: 'AF Conservative / AF Optimistic', value: money(m.afConservative) + ' vs ' + money(m.afOptimistic) });
+      }
+      if (gd.iso && fiscalYearOf(gd.month, gd.year, fy) !== fy.year) flags.push({ kind: 'outside', field: 'AF Given', value: c.afGiven });
+
+      var rec = {
         row: r.row, id: r.id, cells: c, formulas: r.formulas || [], dates: r.dates || [],
-        name: displayName(c, r.row), m: m, bad: bad, month: month, inFy: inFy,
+        name: displayName(c, r.row), m: m, bad: bad, flags: flags, month: month, inFy: inFy,
         fiscalIdx: month.month ? fiscalIndex(month.month, fy) : null,
-        stage: afStage(m),
-        owed: Math.max(m.afCommitted - m.afGiven, 0),
+        amount: amount, isCommitted: isCommitted, isReceived: isReceived,
+        committedDate: cd.iso, givenDate: gd.iso,
+        owed: isCommitted && !isReceived ? amount : 0,
         hasPf: m.pfAsk > 0 || m.pfCommitted > 0 || text(c.pfStatus) !== ''
       };
+      rec.stage = stageOf(rec);
+      return rec;
     });
   }
 
@@ -471,19 +510,19 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return { stages: out, noneRows: none };
   }
 
+  /** Committed = a date in AF Committed or AF Given. A date in AF Given means paid in full. */
   function pledges(rows) {
-    var p = rows.filter(function (r) { return r.m.afCommitted > 0; });
-    var withoutPledge = rows.filter(function (r) { return r.m.afGiven > 0 && !(r.m.afCommitted > 0); });
+    var p = rows.filter(function (r) { return r.isCommitted; });
+    var noCommitDate = rows.filter(function (r) { return r.isReceived && !r.committedDate; });
     return {
-      rows: p.slice().sort(function (a, b) { return b.owed - a.owed || b.m.afCommitted - a.m.afCommitted; }),
+      rows: p.slice().sort(function (a, b) { return b.owed - a.owed || b.amount - a.amount || a.name.localeCompare(b.name); }),
       committed: sum(p, function (r) { return r.m.afCommitted; }),
-      receivedAgainst: sum(p, function (r) { return Math.min(r.m.afGiven, r.m.afCommitted); }),
+      receivedAgainst: sum(p, function (r) { return r.m.afGiven; }),
       owed: sum(p, function (r) { return r.owed; }),
-      paidInFull: p.filter(function (r) { return r.owed === 0; }),
-      partly: p.filter(function (r) { return r.owed > 0 && r.m.afGiven > 0; }),
-      nothingYet: p.filter(function (r) { return r.owed > 0 && !(r.m.afGiven > 0); }),
-      withoutPledge: withoutPledge,
-      withoutPledgeAmount: sum(withoutPledge, function (r) { return r.m.afGiven; })
+      paidInFull: p.filter(function (r) { return r.isReceived; }),
+      notYet: p.filter(function (r) { return !r.isReceived; }),
+      noCommitDate: noCommitDate,
+      noCommitDateAmount: sum(noCommitDate, function (r) { return r.m.afGiven; })
     };
   }
 
@@ -598,7 +637,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   /* ------------------------------ Data checks -------------------------- */
 
-  var MONEY_LABEL = { afConservative: 'AF Conservative', afOptimistic: 'AF Optimistic', afAsked: 'AF Asked', afCommitted: 'AF Committed', afGiven: 'AF Given', pfAsk: 'PF Ask', pfCommitted: 'PF Committed' };
+  var MONEY_LABEL = { afConservative: 'AF Conservative', afOptimistic: 'AF Optimistic', afAsked: 'AF Asked', pfAsk: 'PF Ask', pfCommitted: 'PF Committed' };
 
   function checks(rows, data) {
     var issues = [];
@@ -618,6 +657,19 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var bad = [];
     rows.forEach(function (r) { r.bad.forEach(function (k) { bad.push({ row: r, field: MONEY_LABEL[k] || k, value: r.cells[k] }); }); });
     if (bad.length) issues.push({ kind: 'money', message: bad.length + ' dollar amount' + (bad.length === 1 ? '' : 's') + ' couldn’t be read as a number and count as $0.', items: bad });
+    function flagged(kind) {
+      var items = [];
+      rows.forEach(function (r) { r.flags.forEach(function (f) { if (f.kind === kind) items.push({ row: r, field: f.field, value: f.value }); }); });
+      return items;
+    }
+    var dateBad = flagged('date');
+    if (dateBad.length) issues.push({ kind: 'date', message: dateBad.length + ' AF Committed or AF Given value' + (dateBad.length === 1 ? ' isn\u2019t a date' : 's aren\u2019t dates') + ', so ' + (dateBad.length === 1 ? 'it isn\u2019t' : 'they aren\u2019t') + ' counted as committed or received.', items: dateBad });
+    var noAmount = flagged('noamount');
+    if (noAmount.length) issues.push({ kind: 'noamount', message: noAmount.length + ' committed or received row' + (noAmount.length === 1 ? ' has' : 's have') + ' no amount in AF Conservative, AF Optimistic or AF Asked, so ' + (noAmount.length === 1 ? 'it counts' : 'they count') + ' as $0.', items: noAmount });
+    var mismatch = flagged('mismatch');
+    if (mismatch.length) issues.push({ kind: 'mismatch', message: mismatch.length + ' committed or received row' + (mismatch.length === 1 ? ' has' : 's have') + ' different AF Conservative and AF Optimistic amounts. The page uses AF Conservative.', items: mismatch });
+    var outside = flagged('outside');
+    if (outside.length) issues.push({ kind: 'outside', message: outside.length + ' AF Given date' + (outside.length === 1 ? ' falls' : 's fall') + ' outside the fiscal year. ' + (outside.length === 1 ? 'It\u2019s' : 'They\u2019re') + ' still counted as received.', items: outside });
     var months = rows.filter(function (r) { return !r.month.ok; });
     if (months.length) issues.push({ kind: 'month', message: months.length + ' “Month Expected” value' + (months.length === 1 ? '' : 's') + ' couldn’t be read as a month.', items: months.map(function (r) { return { row: r, field: 'Month Expected', value: r.cells.month }; }) });
     (data.missing || []).forEach(function (h) { issues.push({ kind: 'column', message: 'Column “' + h + '” wasn’t found in the sheet.' }); });
@@ -642,8 +694,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 
   var Calc = {
     MONTHS: MONTHS, STAGES: STAGES, STAGE_LABEL: STAGE_LABEL, MONEY_KEYS: MONEY_KEYS,
-    parseMoney: parseMoney, parseMonth: parseMonth, fiscalStart: fiscalStart, fiscalIndex: fiscalIndex,
-    currentFiscalIndex: currentFiscalIndex, prepare: prepare, afStage: afStage, stageAmount: stageAmount,
+    parseMoney: parseMoney, parseMonth: parseMonth, parseDate: parseDate, DATE_KEYS: DATE_KEYS, fiscalStart: fiscalStart, fiscalIndex: fiscalIndex,
+    currentFiscalIndex: currentFiscalIndex, prepare: prepare, stageAmount: stageAmount,
     openAmount: openAmount, afSummary: afSummary, pipeline: pipeline, pledges: pledges, upcoming: upcoming,
     groupBy: groupBy, persistence: persistence, applyFilters: applyFilters, distinct: distinct, search: search,
     checks: checks, money: money, pct: pct, text: text
@@ -940,9 +992,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
           h('div', { class: 'hero-label' }, 'Received so far'),
           h('div', { class: 'hero-value' }, numBtn(money(s.received), 'Annual Fund received', s.receivedRows, { amount: function (r) { return r.m.afGiven; }, amountLabel: 'Received' })),
           of, meter, legend,
-          h('p', { class: 'footnote' }, 'Counts the ' + state.data.app.tab + ' tab only.')),
+          h('p', { class: 'footnote' }, 'Counts every row on ' + state.data.app.tab + ', including grants (Corporate and Foundation rows).')),
         h('div', { class: 'hero-stats' },
-          stat('Committed', money(s.committed), 'Annual Fund commitments', s.committedRows, function (r) { return r.m.afCommitted; }, 'Committed', plural(s.committedRows.length, 'donor')),
+          stat('Committed', money(s.committed), 'Annual Fund commitments', s.committedRows, function (r) { return r.m.afCommitted; }, 'Committed', plural(s.committedRows.length, 'donor') + ', includes received'),
           stat('Still owed on pledges', money(s.owed), 'Committed, not yet received', s.owedRows, function (r) { return r.owed; }, 'Still owed', plural(s.owedRows.length, 'pledge')),
           stat('Open asks', money(s.openAsks), 'Asked, no commitment yet', s.openAskRows, function (r) { return r.m.afAsked; }, 'Asked', plural(s.openAskRows.length, 'ask')))));
   }
@@ -1022,35 +1074,34 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   function renderPledgesCard(rows) {
     var p = C.pledges(rows);
     var total = Math.max(p.committed, 1);
-    var amtOwed = function (r) { return r.owed; };
-    var tbody = h('tbody');
-    p.rows.filter(function (r) { return r.owed > 0; }).forEach(function (r) {
-      tbody.appendChild(h('tr', null,
-        h('td', null, nameBtn(r), r.cells.multiStatus ? h('div', { class: 'stat-note' }, C.text(r.cells.multiStatus) + (r.cells.multiDates ? ' · ' + C.text(r.cells.multiDates) : '')) : null),
-        h('td', { class: 'n' }, money(r.m.afCommitted)),
-        h('td', { class: 'n' }, money(r.m.afGiven)),
-        h('td', { class: 'n' }, h('strong', null, money(r.owed)))));
-    });
+    var amt = function (r) { return r.amount; };
+    var owing = p.rows.filter(function (r) { return r.owed > 0; });
+    var tbody = h('tbody', null, owing.map(function (r) {
+      return h('tr', null,
+        h('td', null, nameBtn(r), r.cells.multiStatus ? h('div', { class: 'stat-note' }, C.text(r.cells.multiStatus) + (r.cells.multiDates ? ' \u00b7 ' + C.text(r.cells.multiDates) : '')) : null),
+        h('td', null, fmtDate(r.committedDate)),
+        h('td', null, cellText(r, 'month')),
+        h('td', { class: 'n' }, h('strong', null, money(r.owed))));
+    }));
     return h('section', { class: 'card', 'aria-labelledby': 'pl-h' },
       h('h2', { id: 'pl-h' }, 'Pledges vs. received'),
-      h('p', { class: 'sub' }, 'Annual Fund commitments and what has come in against them.'),
+      h('p', { class: 'sub' }, 'Annual Fund pledges (a date in AF Committed) and whether they\u2019ve come in (a date in AF Given means paid in full).'),
       h('div', { class: 'stats-row' },
-        stat('Committed', money(p.committed), 'Annual Fund commitments', p.rows, function (r) { return r.m.afCommitted; }, 'Committed'),
-        stat('Received', money(p.receivedAgainst), 'Received against pledges', p.rows.filter(function (r) { return r.m.afGiven > 0; }), function (r) { return Math.min(r.m.afGiven, r.m.afCommitted); }, 'Received'),
-        stat('Still owed', money(p.owed), 'Committed, not yet received', p.rows.filter(function (r) { return r.owed > 0; }), amtOwed, 'Still owed')),
-      h('div', { class: 'meter', role: 'img', 'aria-label': C.pct(p.receivedAgainst, total) + ' of pledged dollars received' },
+        stat('Committed', money(p.committed), 'Annual Fund commitments', p.rows, amt, 'Amount', 'includes received'),
+        stat('Received', money(p.receivedAgainst), 'Received (AF Given has a date)', p.paidInFull, amt, 'Amount'),
+        stat('Still owed', money(p.owed), 'Committed, not yet received', owing, amt, 'Still owed')),
+      h('div', { class: 'meter', role: 'img', 'aria-label': C.pct(p.receivedAgainst, total) + ' of committed dollars received' },
         h('div', { class: 'meter-fill' },
-          p.receivedAgainst > 0 ? h('span', { class: 'meter-seg received', style: { width: (p.receivedAgainst / total * 100) + '%' }, tabindex: '0', 'data-tip': money(p.receivedAgainst) + '|Received against pledges' }) : null,
+          p.receivedAgainst > 0 ? h('span', { class: 'meter-seg received', style: { width: (p.receivedAgainst / total * 100) + '%' }, tabindex: '0', 'data-tip': money(p.receivedAgainst) + '|Received' }) : null,
           p.owed > 0 ? h('span', { class: 'meter-seg owed', style: { width: (p.owed / total * 100) + '%' }, tabindex: '0', 'data-tip': money(p.owed) + '|Still owed' }) : null)),
       h('p', { class: 'footnote' },
-        numBtn(plural(p.paidInFull.length, 'pledge') + ' paid in full', 'Pledges paid in full', p.paidInFull, { amount: function (r) { return r.m.afCommitted; }, amountLabel: 'Committed' }), ' · ',
-        numBtn(p.partly.length + ' partly paid', 'Pledges partly paid', p.partly, { amount: amtOwed, amountLabel: 'Still owed' }), ' · ',
-        numBtn(p.nothingYet.length + ' with nothing in yet', 'Pledges with nothing received yet', p.nothingYet, { amount: amtOwed, amountLabel: 'Still owed' }),
-        p.withoutPledge.length ? [h('br'), numBtn(plural(p.withoutPledge.length, 'gift') + ' (' + money(p.withoutPledgeAmount) + ')', 'Gifts received without a recorded commitment', p.withoutPledge, { amount: function (r) { return r.m.afGiven; }, amountLabel: 'Received' }), ' came in without a recorded commitment.'] : null),
-      tbody.childNodes.length ? h('details', { class: 'fold' },
-        h('summary', null, 'Pledges with a balance ', h('span', { class: 'count' }, '(' + tbody.childNodes.length + ')')),
+        numBtn(plural(p.paidInFull.length, 'gift') + ' paid in full', 'Paid in full', p.paidInFull, { amount: amt, amountLabel: 'Amount' }), ' \u00b7 ',
+        numBtn(plural(p.notYet.length, 'pledge') + ' not in yet', 'Pledges not received yet', p.notYet, { amount: amt, amountLabel: 'Still owed' }),
+        p.noCommitDate.length ? [h('br'), numBtn(plural(p.noCommitDate.length, 'gift') + ' (' + money(p.noCommitDateAmount) + ')', 'Received without an AF Committed date', p.noCommitDate, { amount: amt, amountLabel: 'Amount' }), ' came in without an AF Committed date.'] : null),
+      owing.length ? h('details', { class: 'fold' },
+        h('summary', null, 'Pledges not in yet ', h('span', { class: 'count' }, '(' + owing.length + ')')),
         h('div', { class: 'fold-body table-wrap' }, h('table', null,
-          h('thead', null, h('tr', null, h('th', null, 'Donor'), h('th', { class: 'n' }, 'Committed'), h('th', { class: 'n' }, 'Received'), h('th', { class: 'n' }, 'Owed'))),
+          h('thead', null, h('tr', null, h('th', null, 'Donor'), h('th', null, 'Committed'), h('th', null, 'Expected'), h('th', { class: 'n' }, 'Owed'))),
           tbody))) : null);
   }
 
@@ -1096,6 +1147,11 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         h('span', { class: 'amt' }, money(C.openAmount(r)), h('small', null, amountNote[r.stage] || '')),
         meta ? h('span', { class: 'meta', title: meta }, short(meta, 140)) : null);
     }));
+  }
+
+  function fmtDate(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? C.MONTHS[Number(m[2]) - 1].slice(0, 3) + ' ' + Number(m[3]) + ', ' + m[1] : String(iso || '');
   }
 
   function cellText(r, key) {
@@ -1264,11 +1320,13 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       h('details', { class: 'fold', style: { 'border-top': '0', 'margin-top': '0', 'padding-top': '0' } },
         h('summary', null, 'How these numbers are counted'),
         h('div', { class: 'fold-body' }, h('ul', null,
-          h('li', null, 'Received = the AF Given column. Committed = AF Committed. Still owed = AF Committed minus AF Given, for each pledge, never below $0.'),
-          h('li', null, 'Each Annual Fund row is in one stage: Received in full (AF Given at least AF Committed), Committed (a commitment not fully received), Asked (an ask, no commitment), Prospect (only conservative or optimistic estimates).'),
+          h('li', null, 'AF Committed and AF Given hold dates. A date in AF Committed means pledged; a date in AF Given means received in full.'),
+          h('li', null, 'The amount for a pledge or gift is AF Conservative, which should match AF Optimistic. If it\u2019s blank, AF Optimistic is used, then AF Asked. Rows where they differ are listed under Data checks.'),
+          h('li', null, 'Received = rows with a date in AF Given. Committed = rows with a date in AF Committed or AF Given. Still owed = committed rows with no AF Given date.'),
+          h('li', null, 'Each Annual Fund row is in one stage: Received (AF Given date), Committed (AF Committed date, no AF Given date), Asked (an AF Asked amount, no dates), Prospect (only conservative or optimistic estimates).'),
           h('li', null, 'Conservative and optimistic forecasts are ' + d.goals.conservativeCell + ' and ' + d.goals.optimisticCell + ' on the tab. The fixed goals come from Settings.gs.'),
           h('li', null, 'Month Expected is read as a month name, abbreviation, date or month/year. Months without a year are placed in ' + d.app.fiscalYearLabel + ' (July to June).'),
-          h('li', null, 'Only the ' + d.app.tab + ' tab is read. Other tabs in Fundraising HQ, including FY27 Grants, are not counted.'),
+          h('li', null, 'Only the ' + d.app.tab + ' tab is read. Grants are its Corporate and Foundation rows; the FY27 Grants tab isn\u2019t read, so nothing is counted twice.'),
           h('li', null, 'The Persistence Fund is counted separately and never added into Annual Fund totals. Its goal is a pledge goal, so it is compared with PF Committed.'),
           h('li', null, 'The Lead filter uses Lead for the Annual Fund and PF Lead (or Lead, when PF Lead is blank) for the Persistence Fund.')))),
       h('details', { class: 'fold', id: 'checks' },
@@ -1474,7 +1532,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       input.checked = value;
       return { el: input, input: input, get: function () { return input.checked; } };
     }
-    if (isDate) {
+    if (isDate || (col.type === 'date' && (value === '' || value === null || value === undefined || /^\d{4}-\d{2}-\d{2}$/.test(String(value))))) {
       input = h('input', { type: 'date', id: id, value: String(value || '') });
       return { el: input, input: input, get: function () { return input.value; } };
     }
@@ -1508,7 +1566,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var label = h('label', { for: 'f-' + col.key }, h('span', null, col.header), stateEl);
     if (!canEdit || isFormula) {
       add(wrap, [h('label', null, h('span', null, col.header), isFormula ? h('span', { class: 'tag', title: 'Calculated by a formula in the sheet' }, 'formula') : null),
-        h('div', { class: 'ro', 'data-formula-key': isFormula ? col.key : null }, col.type === 'money' && typeof value === 'number' ? money(value) : (displayValue(col, value) || '—'))]);
+        h('div', { class: 'ro', 'data-formula-key': isFormula ? col.key : null }, col.type === 'money' && typeof value === 'number' ? money(value) : (/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? fmtDate(value) : (displayValue(col, value) || '—')))]);
       return wrap;
     }
     var f = inputFor(col, value, rec.dates.indexOf(col.key) !== -1);
