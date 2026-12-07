@@ -449,6 +449,19 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   #print-root .sum-table th, #print-root .sum-table td { padding: 2px 6px; }
   #print-root a { color: inherit; text-decoration: none; }
 }
+
+/* Follow-ups (v1.5): the Coming up tile and the box at the top of a donor */
+.mtile.followups .mtile-big { font-size: 22px; }
+.qsub.fu-alert { color: #9b1c1c; font-weight: 600; }
+.fu-items li.overdue .amt { color: #9b1c1c; }
+.fu-later { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+.fu-panel { background: var(--b100); border-radius: 10px; padding: 12px 14px 12px; }
+.fu-panel.overdue { background: #fdeceb; }
+.fu-when { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
+.fu-panel.overdue .fu-when { color: #9b1c1c; }
+.fu-panel .fu-fields { grid-template-columns: minmax(0, 1fr); }
+.fu-actions { display: flex; gap: 8px; margin-top: 10px; }
+.fu-actions[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -1069,6 +1082,55 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return MONTHS[d.getMonth()].slice(0, 3) + ' ' + d.getDate() + ', ' + ((h % 12) || 12) + ':' + pad2(d.getMinutes()) + ' ' + ap;
   }
 
+  /* ------------------------------ Follow-ups ------------------------------ */
+
+  /** Whole days from one "yyyy-MM-dd" to another (negative = earlier). */
+  function daysBetween(fromIso, toIso) {
+    var a = String(fromIso).split('-').map(Number), b = String(toIso).split('-').map(Number);
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  function addDaysIso(iso, n) {
+    var p = String(iso).split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+  }
+
+  /**
+   * Rows with a Next Follow-up date, soonest first (overdue at the top).
+   * The lead filter matches Lead or PF Lead, the same rule as the calendar reminders.
+   */
+  function followUps(rows, todayIso, filters) {
+    var f = filters || {};
+    var out = [];
+    rows.forEach(function (r) {
+      var p = parseDate(r.cells.followUp);
+      if (!p.iso) return;
+      if (f.lead && f.lead !== 'all') {
+        var want = f.lead.toLowerCase();
+        if (text(r.cells.lead).toLowerCase() !== want && text(r.cells.pfLead).toLowerCase() !== want) return;
+      }
+      if (f.type && f.type !== 'all' && text(r.cells.type).toLowerCase() !== f.type.toLowerCase()) return;
+      out.push({ row: r, iso: p.iso, days: daysBetween(todayIso, p.iso) });
+    });
+    out.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : String(a.row.name).localeCompare(String(b.row.name)); });
+    return out;
+  }
+
+  /** "Today", "Tomorrow", "In 5 days", "3 days overdue". */
+  function followUpWhen(days) {
+    if (days === 0) return 'Today';
+    if (days === 1) return 'Tomorrow';
+    if (days > 1) return 'In ' + days + ' days';
+    return (-days) + (days === -1 ? ' day' : ' days') + ' overdue';
+  }
+
+  /** "Dec 9" (adds the year when it isn't this one). */
+  function shortDay(iso, todayIso) {
+    var p = String(iso).split('-').map(Number);
+    var label = MONTHS[p[1] - 1].slice(0, 3) + ' ' + p[2];
+    return todayIso && String(todayIso).slice(0, 4) !== String(iso).slice(0, 4) ? label + ', ' + p[0] : label;
+  }
+
   /** Bloomerang donors not on the sheet, with totals. */
   function unmatched(data) {
     var BL = data && data.bloomerang;
@@ -1243,7 +1305,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     byLastName: byLastName, dateRange: dateRange, receivedBetween: receivedBetween, portfolio: portfolio, applyFilters: applyFilters, distinct: distinct, search: search,
     checks: checks, money: money, moneyShort: moneyShort, pct: pct, text: text, stamp: stamp, unmatched: unmatched, isPfFund: isPfFund,
     fillPlan: fillPlan, fyEndYear: fyEndYear, draftYears: draftYears, draftDue: draftDue, draftMoney: draftMoney, draftPledgeLines: draftPledgeLines,
-    draftPurpose: draftPurpose, draftSuggest: draftSuggest, isoOf: isoOf
+    draftPurpose: draftPurpose, draftSuggest: draftSuggest, isoOf: isoOf,
+    daysBetween: daysBetween, addDaysIso: addDaysIso, followUps: followUps, followUpWhen: followUpWhen, shortDay: shortDay
   };
   root.Calc = Calc;
   if (typeof module !== 'undefined' && module.exports) module.exports = Calc;
@@ -1731,12 +1794,47 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         h('div', { class: 'fold-body' }, itemList(g.rows)));
     });
     var q = C.quarter(rows, app, new Date());
+    var fu = hasColumn('followUp') ? followUpTile(C.followUps(state.rows, C.isoOf(new Date()), state.filters)) : null;
     return h('section', { class: 'card', 'aria-labelledby': 'up-h' },
       h('h2', { id: 'up-h' }, 'Coming up'),
-      h('p', { class: 'sub' }, 'What\u2019s expected to come in, by Month Expected (fiscal year starts in July). Month bars share one scale so months compare; darker blue is more certain. The quarter adds what has already come in.'),
-      h('div', { class: 'mtiles' }, tiles.map(function (g) { return monthTile(g, max); }), q ? quarterTile(q) : null),
+      h('p', { class: 'sub' }, 'What\u2019s expected to come in, by Month Expected (fiscal year starts in July). Month bars share one scale so months compare; darker blue is more certain. The quarter adds what has already come in.' + (fu ? ' Follow-ups come from Next Follow-up on each donor.' : '')),
+      h('div', { class: 'mtiles' }, tiles.map(function (g) { return monthTile(g, max); }), q ? quarterTile(q) : null, fu),
       folds,
       h('p', { class: 'footnote' }, h('a', { href: '#/donors' }, 'See every donor and prospect \u2192')));
+  }
+
+  var FOLLOW_UP_DAYS = 14;
+  var FOLLOW_UP_SHOWN = 6;
+
+  function hasColumn(key) { return state.data.columns.some(function (c) { return c.key === key; }); }
+
+  /** Overdue follow-ups and the next two weeks, for the dashboard's lead and type filters. */
+  function followUpTile(list) {
+    var today = C.isoOf(new Date());
+    var due = list.filter(function (x) { return x.days <= FOLLOW_UP_DAYS; });
+    var overdue = due.filter(function (x) { return x.days < 0; }).length;
+    var later = list.length - due.length;
+    return h('div', { class: 'mtile followups' + (overdue ? ' has-overdue' : '') },
+      h('div', { class: 'mtile-head' }, h('h3', null, 'Follow-ups'), h('span', { class: 'mtile-count' }, 'Next 2 weeks')),
+      h('div', { class: 'mtile-big' }, plural(due.length, 'follow-up')),
+      h('div', { class: 'qsub' + (overdue ? ' fu-alert' : '') }, overdue ? overdue + ' overdue' : 'None overdue'),
+      due.length
+        ? followUpList(due.slice(0, FOLLOW_UP_SHOWN), today)
+        : h('p', { class: 'empty' }, 'Nothing due. Set Next Follow-up on a donor to see it here.'),
+      due.length > FOLLOW_UP_SHOWN ? h('details', { class: 'fold mtile-fold' },
+        h('summary', null, (due.length - FOLLOW_UP_SHOWN) + ' more'),
+        h('div', { class: 'fold-body' }, followUpList(due.slice(FOLLOW_UP_SHOWN), today))) : null,
+      later ? h('p', { class: 'fu-later' }, plural(later, 'more follow-up') + ' after that') : null);
+  }
+
+  function followUpList(items, today) {
+    return h('ul', { class: 'items fu-items' }, items.map(function (x) {
+      var leads = [C.text(x.row.cells.lead), C.text(x.row.cells.pfLead)].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      return h('li', x.days < 0 ? { class: 'overdue' } : null,
+        h('span', null, nameBtn(x.row)),
+        h('span', { class: 'amt' }, C.shortDay(x.iso, today), h('small', null, C.followUpWhen(x.days))),
+        leads.length ? h('span', { class: 'meta' }, 'Lead: ' + leads.join(' / ')) : null);
+    }));
   }
 
   function monthTile(g, max) {
@@ -2509,7 +2607,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var newValues = {};
     var prefill = mode === 'new' ? (state.newPrefill || {}) : {};
     var formulaKeys = mode === 'new' ? usuallyFormulas() : {};
+    var fuPanel = mode === 'edit' ? followUpPanel(rec, canEdit) : null;
     if (mode === 'edit') {
+      if (fuPanel) body.appendChild(fuPanel);
       var panel = bloomerangPanel(rec, canEdit); if (panel) body.appendChild(panel);
       var docs = documentsPanel(rec, canEdit); if (docs) body.appendChild(docs);
     }
@@ -2518,6 +2618,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
       var fields = h('div', { class: 'fields' });
       g.cols.forEach(function (col) {
         if (mode === 'new' && formulaKeys[col.key]) return;
+        if (fuPanel && col.key === 'followUp') return; // shown in the Follow-up box at the top
         fields.appendChild(mode === 'new' ? newField(col, newValues, prefill) : editField(rec, col, canEdit));
       });
       if (fields.childNodes.length) body.appendChild(h('div', { class: 'fieldset' }, h('h3', null, g.title), fields));
@@ -2670,6 +2771,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         stateEl.className = 'state saved'; stateEl.textContent = res.changed === false ? 'No change' : '✓ Saved' + calendarNote(res.calendar);
         if (res.changed !== false) loadLog();
         refreshDrawerTitle();
+        if (col.key === 'followUp') refreshFollowUpPanel();
         saving = false;
         if (again) { again = false; commit(); }
         // Formula columns (like First & Last Name) may have changed too.
@@ -2905,6 +3007,69 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   /* ============================== Drafts (Phase 3) ========================= */
 
   function draftsOn() { var d = state.data && state.data.drafts; return !!(d && d.enabled); }
+
+  /** The Follow-up box at the top of a donor: when it's due, the date, Done and +1 week. */
+  function followUpPanel(rec, canEdit) {
+    var col = state.data.columns.find(function (c) { return c.key === 'followUp'; });
+    if (!col) return null;
+    var box = h('div', { class: 'fieldset fu-panel', id: 'fu-panel' }, h('h3', null, 'Follow-up'),
+      h('p', { class: 'fu-when', id: 'fu-when' }));
+    box.appendChild(h('div', { class: 'fields fu-fields' }, editField(rec, col, canEdit)));
+    if (canEdit) {
+      var actions = h('div', { class: 'fu-actions', id: 'fu-actions' });
+      var done = h('button', { class: 'btn btn-small', type: 'button', title: 'Clears the date and its reminder. Recent changes keeps a record.',
+        onclick: function () { quickFollowUp(rec, '', done, 'Follow-up done'); } }, 'Done');
+      var week = h('button', { class: 'btn btn-ghost btn-small', type: 'button',
+        onclick: function () {
+          var cur = C.parseDate((recordByRow(rec.row) || rec).cells.followUp).iso;
+          var today = C.isoOf(new Date());
+          var next = C.addDaysIso(cur && cur > today ? cur : today, 7);
+          quickFollowUp(rec, next, week, 'Follow-up moved to ' + C.shortDay(next, today));
+        } }, '+1 week');
+      add(actions, [done, week]);
+      box.appendChild(actions);
+    }
+    paintFollowUp(box, rec);
+    return box;
+  }
+
+  function paintFollowUp(box, rec) {
+    var when = box.querySelector('#fu-when'), actions = box.querySelector('#fu-actions');
+    var iso = C.parseDate(rec.cells.followUp).iso;
+    var today = C.isoOf(new Date());
+    box.classList.remove('overdue');
+    if (!iso) {
+      when.textContent = 'No follow-up set. Pick a date to add one.';
+      if (actions) actions.hidden = true;
+      return;
+    }
+    var days = C.daysBetween(today, iso), day = C.shortDay(iso, today);
+    if (days < 0) { box.classList.add('overdue'); when.textContent = 'Overdue: was due ' + day + ' (' + C.followUpWhen(days) + ')'; }
+    else if (days === 0) when.textContent = 'Due today';
+    else when.textContent = 'Due ' + day + ' (' + C.followUpWhen(days).toLowerCase() + ')';
+    if (actions) actions.hidden = false;
+  }
+
+  /** After the date field saves, bring the box's status line up to date. */
+  function refreshFollowUpPanel() {
+    var box = document.getElementById('fu-panel');
+    var rec = recordByRow(state.drawerRow);
+    if (box && rec) paintFollowUp(box, rec);
+  }
+
+  function quickFollowUp(rec, value, btn, message) {
+    var current = recordByRow(rec.row) || rec;
+    btn.disabled = true;
+    api('update', { row: current.row, id: current.id, key: 'followUp', expected: current.cells.followUp, value: value }).then(function (res) {
+      replaceRecord(res.record);
+      loadLog();
+      renderDrawer();
+      toast(message + calendarNote(res.calendar));
+    }).catch(function (err) {
+      btn.disabled = false;
+      if (!handleError(err)) toast(err.message);
+    });
+  }
 
   function documentsPanel(rec, canEdit) {
     if (!draftsOn()) return null;
