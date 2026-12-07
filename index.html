@@ -2436,12 +2436,22 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
   /* ============================== Donor drawer ============================= */
 
   var GROUPS = [
-    { title: 'Donor', keys: ['first', 'last', 'name', 'type', 'lead', 'ackFormal', 'ackInformal', 'bloomerangId'] },
+    { title: 'Donor', keys: ['first', 'last', 'name', 'type', 'lead', 'followUp', 'ackFormal', 'ackInformal', 'bloomerangId'] },
     { title: 'Annual Fund', keys: ['month', 'afMethod', 'afPurpose', 'afConservative', 'afOptimistic', 'afAsked', 'afCommitted', 'afGiven', 'multiStatus', 'multiDates'] },
     { title: 'Persistence Fund', keys: ['pfAsk', 'pfCommitted', 'pfStatus', 'pfLead', 'pfMethod', 'pfNotes'] },
     { title: 'Notes', keys: ['notes'] }
   ];
   var WIDE = { notes: true, pfNotes: true, multiDates: true, ackFormal: true };
+
+  /** A short add-on to "✓ Saved" when the save also changed a follow-up reminder. */
+  function calendarNote(cal) {
+    if (!cal) return '';
+    if (cal.ok === false) return ' (reminder not updated; the hourly sync will retry)';
+    if (cal.created) return ' · reminder added';
+    if (cal.removed && !cal.updated) return ' · reminder removed';
+    if (cal.updated) return ' · reminder moved';
+    return '';
+  }
 
   function recordByRow(n) { return state.rows.find(function (r) { return r.row === n; }) || null; }
 
@@ -2657,7 +2667,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         original = res.record.cells[col.key];
         f.input.disabled = false;
         if (typeof next !== 'boolean' && f.input.tagName !== 'SELECT') f.input.value = col.type === 'money' ? displayValue(col, original) : (f.input.type === 'date' ? original : displayValue(col, original));
-        stateEl.className = 'state saved'; stateEl.textContent = res.changed === false ? 'No change' : '✓ Saved';
+        stateEl.className = 'state saved'; stateEl.textContent = res.changed === false ? 'No change' : '✓ Saved' + calendarNote(res.calendar);
         if (res.changed !== false) loadLog();
         refreshDrawerTitle();
         saving = false;
