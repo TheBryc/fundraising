@@ -361,6 +361,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
 .muted.small, .small.muted { font-size: 12px; }
 .bl-status-body ul { padding-left: 18px; }
 .nowrap { white-space: nowrap; }
+.fill-box { background: var(--surface); border-radius: 8px; padding: 8px 12px; margin: 8px 0; }
+.fill-box ul { margin: 4px 0 8px; padding-left: 18px; font-size: 13px; }
 .docs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .docs-panel .drawer-note { margin-top: 8px; }
 .draft-form .fields { margin-top: 4px; }
@@ -1074,6 +1076,30 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     return { list: list, count: (BL && BL.unmatchedCount) || 0, received: sum(list, function (u) { return u.received; }), committed: sum(list, function (u) { return u.committed; }) };
   }
 
+  /**
+   * Blank sheet cells "Fill in from Bloomerang" would fill for a linked row.
+   * Same rules as the engine (blFillPlan_): blank cells only, never formulas.
+   */
+  function fillPlan(rec, data) {
+    var b = rec && rec.bl;
+    if (!b) return [];
+    var cols = {};
+    (data.columns || []).forEach(function (c) { cols[c.key] = c; });
+    var af = b.af || {}, pf = b.pf || {};
+    var out = [];
+    var want = function (key, value, kind) {
+      if (!value) return;
+      var c = cols[key];
+      if (!c || (rec.formulas || []).indexOf(key) !== -1 || text(rec.cells[key]) !== '') return;
+      out.push({ key: key, header: c.header, value: value, kind: kind });
+    };
+    if (af.committed > 0 && af.committedDate) want('afCommitted', af.committedDate, 'date');
+    if (af.received > 0 && !(af.owed > 0) && af.lastGiven) want('afGiven', af.lastGiven, 'date');
+    if ((data.bloomerang || {}).fillAmounts !== false && af.committed > 0) { want('afConservative', af.committed, 'money'); want('afOptimistic', af.committed, 'money'); }
+    if (pf.committed > 0) want('pfCommitted', pf.committed, 'money');
+    return out;
+  }
+
   /* ------------------------------ Drafts (Phase 3) -------------------- */
 
   /** The fiscal year as its ending calendar year: FY27 (Jul 2026 to Jun 2027) = 2027. */
@@ -1216,7 +1242,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     groupBy: groupBy, persistence: persistence, isOrg: isOrg, sortName: sortName, listName: listName, letterOf: letterOf,
     byLastName: byLastName, dateRange: dateRange, receivedBetween: receivedBetween, portfolio: portfolio, applyFilters: applyFilters, distinct: distinct, search: search,
     checks: checks, money: money, moneyShort: moneyShort, pct: pct, text: text, stamp: stamp, unmatched: unmatched, isPfFund: isPfFund,
-    fyEndYear: fyEndYear, draftYears: draftYears, draftDue: draftDue, draftMoney: draftMoney, draftPledgeLines: draftPledgeLines,
+    fillPlan: fillPlan, fyEndYear: fyEndYear, draftYears: draftYears, draftDue: draftDue, draftMoney: draftMoney, draftPledgeLines: draftPledgeLines,
     draftPurpose: draftPurpose, draftSuggest: draftSuggest, isoOf: isoOf
   };
   root.Calc = Calc;
@@ -2358,7 +2384,9 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         h('summary', null, 'Data checks ', h('span', { class: 'count' }, '(' + issues.length + ')')),
         h('div', { class: 'fold-body' }, issues.length ? h('ul', { class: 'issues' }, issues.map(function (i) {
           return h('li', null, i.message, i.kind === 'blUnmatched' ? [' ', h('button', { class: 'linkish', type: 'button', onclick: openUnmatched }, 'Review them')] : null, i.kind === 'blSync' ? [' ', h('button', { class: 'linkish', type: 'button', onclick: openBlStatus }, 'Details')] : null, i.items ? h('ul', null, i.items.slice(0, 30).map(function (x) {
-            return h('li', null, nameBtn(x.row), ' · ', x.field, ': “', String(x.value), '”');
+            var canFill = state.user && state.user.canEdit && C.fillPlan(x.row, d).length > 0;
+            return h('li', null, nameBtn(x.row), ' · ', x.field, ': “', String(x.value), '”',
+              canFill ? [' ', h('button', { class: 'linkish', type: 'button', onclick: function (e) { fillRow(x.row.row, e.currentTarget); } }, 'Fill in from Bloomerang')] : null);
           })) : null);
         })) : h('p', { class: 'empty' }, 'Everything reads cleanly.'))),
       h('p', { style: { 'margin-top': '14px' } },
@@ -2607,9 +2635,19 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var f = inputFor(col, value, rec.dates.indexOf(col.key) !== -1);
     var errBox = h('div');
     var original = value;
+    // One save at a time per field: a second change while saving waits for the first,
+    // so the field never reports its own earlier save as "someone changed it".
+    var saving = false, again = false;
+    function unchanged(next) {
+      if (typeof next === 'boolean') return false;
+      if (f.input.type === 'date') return String(next) === String(original || '');
+      return String(next).trim() === String(displayValue(col, original)).trim();
+    }
     function commit() {
+      if (saving) { again = true; return; }
       var next = f.get();
-      if (String(next).trim() === String(displayValue(col, original)).trim() && typeof next !== 'boolean') return;
+      if (unchanged(next)) return;
+      saving = true;
       stateEl.className = 'state'; stateEl.textContent = 'Saving…';
       clear(errBox);
       f.input.disabled = true;
@@ -2622,6 +2660,8 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         stateEl.className = 'state saved'; stateEl.textContent = res.changed === false ? 'No change' : '✓ Saved';
         if (res.changed !== false) loadLog();
         refreshDrawerTitle();
+        saving = false;
+        if (again) { again = false; commit(); }
         // Formula columns (like First & Last Name) may have changed too.
         rec.formulas.forEach(function (k) {
           var ro = document.querySelector('[data-formula-key="' + k + '"]');
@@ -2629,6 +2669,7 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
           if (ro && fresh) ro.textContent = displayValue({ type: '' }, fresh.cells[k]) || '\u2014';
         });
       }).catch(function (err) {
+        saving = false; again = false;
         f.input.disabled = false;
         stateEl.textContent = '';
         if (handleError(err)) return;
@@ -2703,6 +2744,14 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
         ? 'The page counts these Annual Fund numbers instead of the sheet’s. The sheet isn’t changed.'
         : 'No Annual Fund gift or installment this fiscal year in Bloomerang, so the page counts the sheet.'));
       if (flags.length) box.appendChild(h('ul', { class: 'bl-flags' }, flags.map(function (f) { return h('li', null, h('strong', null, f.field + ': '), String(f.value)); })));
+      var plan = canEdit ? C.fillPlan(rec, state.data) : [];
+      if (plan.length) {
+        box.appendChild(h('div', { class: 'fill-box' },
+          h('p', null, h('strong', null, 'Blank on the sheet, known in Bloomerang:')),
+          h('ul', null, plan.map(function (p) { return h('li', null, p.header + ': ' + (p.kind === 'date' ? fmtDate(p.value) : C.draftMoney(p.value))); })),
+          h('button', { class: 'btn btn-small', type: 'button', onclick: function (e) { fillRow(rec.row, e.currentTarget); } }, 'Fill in the sheet'),
+          h('span', { class: 'muted small' }, ' Only blank cells; nothing you typed is changed.')));
+      }
       var gifts = b.gifts || [];
       if (gifts.length) {
         var shown = gifts.slice(0, 8);
@@ -2730,6 +2779,23 @@ tfoot td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--line)
     var st = B.status || {};
     box.appendChild(h('p', { class: 'drawer-note' }, st.lastGoodAt ? 'Bloomerang copy from ' + C.stamp(st.lastGoodAt) + '.' : ''));
     return box;
+  }
+
+  /** Fills the row's blank sheet cells from Bloomerang, then reloads. */
+  function fillRow(rowNumber, btn) {
+    var rec = recordByRow(rowNumber);
+    if (!rec) return;
+    if (btn) { btn.disabled = true; btn.textContent = 'Filling in\u2026'; }
+    api('fillFromBloomerang', { row: rec.row, id: rec.id }).then(function (res) {
+      replaceRecord(res.record);
+      var n = (res.filled || []).length;
+      toast(n ? 'Filled ' + plural(n, 'cell') + ' on the sheet from Bloomerang: ' + res.filled.map(function (f) { return f.header; }).join(', ') + '.' : 'Nothing to fill in; the sheet already has it.');
+      loadLog();
+      return loadAll();
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Try again'; }
+      handleError(err);
+    });
   }
 
   function giftRow(g) {
